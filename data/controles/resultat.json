@@ -1,5 +1,5 @@
 {
- "controle_le": "2026-11-30T21:52:23+00:00",
+ "controle_le": "2026-12-02T02:17:11+00:00",
  "build_arrete": true,
  "controles": [
   {
@@ -21,9 +21,12 @@
   {
    "numero": 3,
    "nom": "effectifs",
-   "reussi": true,
+   "reussi": false,
    "bloquant": true,
-   "details": []
+   "details": [
+    "PA793182 : groupe PO840056 selon l'historique, PO845401 selon la liste des actifs",
+    "PA793644 : groupe PO845454 selon l'historique, PO840056 selon la liste des actifs"
+   ]
   },
   {
    "numero": 4,

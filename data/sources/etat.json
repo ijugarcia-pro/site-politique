@@ -9,12 +9,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
-  "derniere_modification": "Thu, 03 Dec 2026 07:21:19 GMT",
+  "derniere_modification": "Thu, 03 Dec 2026 09:24:53 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Amendements.json.zip",
-  "recupere_le": "2026-12-03T08:24:34+00:00",
-  "sha256": "99a6bc84d01d0dc5dd26b4724aa723112179a649502ce0f5c0bf05401832657c",
-  "taille": 377990934,
+  "recupere_le": "2026-12-03T10:29:55+00:00",
+  "sha256": "412e135173e785f3c22aca9c8b52afdc8d3b9a532fa68f51f9afcbb04cdd0cc4",
+  "taille": 377988022,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/amendements_div_legis/Amendements.json.zip"
  },
  "codes_postaux": {
@@ -54,12 +54,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
  },
  "dossiers_legislatifs": {
-  "derniere_modification": "Thu, 03 Dec 2026 07:16:33 GMT",
+  "derniere_modification": "Thu, 03 Dec 2026 09:16:34 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Dossiers_Legislatifs.json.zip",
-  "recupere_le": "2026-12-03T08:20:51+00:00",
-  "sha256": "f856254769195cdc730308a63fe22ec8fe74aec8da2194085ddc1a3a9331a4ae",
-  "taille": 11539227,
+  "recupere_le": "2026-12-03T10:25:04+00:00",
+  "sha256": "f30880652fdf8d59e2213a60764d9db59efb0e503992070c72c91b6945dba8b6",
+  "taille": 11542021,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
  },
  "historique_mandats": {

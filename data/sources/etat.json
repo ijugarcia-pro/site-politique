@@ -54,12 +54,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
  },
  "dossiers_legislatifs": {
-  "derniere_modification": "Fri, 04 Dec 2026 11:16:26 GMT",
+  "derniere_modification": "Fri, 04 Dec 2026 14:16:32 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Dossiers_Legislatifs.json.zip",
-  "recupere_le": "2026-12-04T14:45:28+00:00",
-  "sha256": "cc8a792d3c6aae50f6fc7a87e1f7f539f5abf977e9eff7371187a4d0142be271",
-  "taille": 11564775,
+  "recupere_le": "2026-12-04T15:25:00+00:00",
+  "sha256": "042290d9ab82b7a4ab5ca33e56aa0084a4185dec4e1811ace6e2403c631c6ddb",
+  "taille": 11565784,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
  },
  "historique_mandats": {

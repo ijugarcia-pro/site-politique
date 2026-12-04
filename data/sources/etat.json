@@ -9,8 +9,9 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
+  "dernier_echec": "2026-12-04T17:16:59+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 299680139)",
   "derniere_modification": "Fri, 04 Dec 2026 13:22:55 GMT",
-  "echecs_consecutifs": 0,
+  "echecs_consecutifs": 1,
   "fichier": "Amendements.json.zip",
   "recupere_le": "2026-12-04T14:54:35+00:00",
   "sha256": "90f084208efa377ba02387f15f2450627bc3b9ac3206ec98803fe749c1e7098a",

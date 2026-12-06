@@ -9,12 +9,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
-  "derniere_modification": "Sun, 06 Dec 2026 13:22:38 GMT",
+  "derniere_modification": "Sun, 06 Dec 2026 15:24:37 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Amendements.json.zip",
-  "recupere_le": "2026-12-06T15:35:50+00:00",
-  "sha256": "2374c09e3bd93dd1cd9420d22831fd9d224d467fcd918da09b78db2aac8fa978",
-  "taille": 383295190,
+  "recupere_le": "2026-12-06T17:19:51+00:00",
+  "sha256": "070ace1dbd0a71e68ebc3aafa94ee5096d3ad5111c8d2975780158a28328a7ce",
+  "taille": 383296603,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/amendements_div_legis/Amendements.json.zip"
  },
  "codes_postaux": {

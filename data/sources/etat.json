@@ -9,8 +9,9 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
+  "dernier_echec": "2026-12-07T22:05:19+00:00 · HTTPStatusError: Server error '503 Backend fetch failed' for url 'https://data.assemblee-nationale.fr/static/openData/repository/17/loi/amendements_div_legis/Amendements.json.zip?t=b7c0e7dfb49045a5aa6f04722093126f'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
   "derniere_modification": "Mon, 07 Dec 2026 19:24:32 GMT",
-  "echecs_consecutifs": 0,
+  "echecs_consecutifs": 1,
   "fichier": "Amendements.json.zip",
   "recupere_le": "2026-12-07T20:20:33+00:00",
   "sha256": "3b252dedc584cdf319fc597e64dc7c0f5fea3b0e2bec206570f53d9f6cc0bd93",
@@ -54,12 +55,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
  },
  "dossiers_legislatifs": {
-  "derniere_modification": "Mon, 07 Dec 2026 19:16:35 GMT",
+  "derniere_modification": "Mon, 07 Dec 2026 21:16:33 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Dossiers_Legislatifs.json.zip",
-  "recupere_le": "2026-12-07T20:18:07+00:00",
-  "sha256": "54d35677caa1cff179ae5db90cb82bd8fc3014d49de01b10abeca3a37d315f2d",
-  "taille": 11579722,
+  "recupere_le": "2026-12-07T22:00:52+00:00",
+  "sha256": "4a6aeb44176c05c9ec71faf645392f0b0c8342392082e115afd0ff1365f84285",
+  "taille": 11580602,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
  },
  "historique_mandats": {

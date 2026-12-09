@@ -1,7 +1,8 @@
 {
  "agenda": {
+  "dernier_echec": "2026-12-09T20:54:25+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 5429989)",
   "derniere_modification": "Tue, 08 Dec 2026 17:40:51 GMT",
-  "echecs_consecutifs": 0,
+  "echecs_consecutifs": 1,
   "fichier": "Agenda.json.zip",
   "recupere_le": "2026-12-08T18:18:22+00:00",
   "sha256": "fa08b9f2f44c974988292a30745a8d02474ab8d92110759a44980f8c25807b27",
@@ -9,12 +10,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
-  "derniere_modification": "Tue, 08 Dec 2026 19:22:53 GMT",
+  "derniere_modification": "Wed, 09 Dec 2026 19:22:37 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Amendements.json.zip",
-  "recupere_le": "2026-12-08T20:41:57+00:00",
-  "sha256": "2b2304e72b740ef467dbb50fc454b4d23c62f045cc6ccc3be6dd71dcb9fedfd1",
-  "taille": 384324662,
+  "recupere_le": "2026-12-09T20:59:50+00:00",
+  "sha256": "a3240b7f3fdb8759720a082acb2d0ffacf87454ec913c7794ac24292c8ad51df",
+  "taille": 384305806,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/amendements_div_legis/Amendements.json.zip"
  },
  "codes_postaux": {
@@ -45,35 +46,36 @@
   "url": "https://static.data.gouv.fr/resources/contours-geographiques-des-circonscriptions-legislatives/20240613-191520/circonscriptions-legislatives-p10.geojson"
  },
  "deputes_actifs": {
-  "derniere_modification": "Tue, 08 Dec 2026 02:50:34 GMT",
+  "derniere_modification": "Wed, 09 Dec 2026 02:50:38 GMT",
   "echecs_consecutifs": 0,
   "fichier": "AMO10_deputes_actifs_mandats_actifs_organes.json.zip",
-  "recupere_le": "2026-12-08T18:18:09+00:00",
-  "sha256": "2d1b726fd926e68fb39e9055c5046c2f1b1db482485abf88b12d9acb5116dc25",
-  "taille": 4892029,
+  "recupere_le": "2026-12-09T20:51:19+00:00",
+  "sha256": "2b194cfa0484dd5c22eb87146c622bde43483a5f885a36149eb64ba5abf1dd84",
+  "taille": 4893355,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
  },
  "dossiers_legislatifs": {
-  "derniere_modification": "Tue, 08 Dec 2026 19:16:33 GMT",
+  "derniere_modification": "Wed, 09 Dec 2026 19:16:35 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Dossiers_Legislatifs.json.zip",
-  "recupere_le": "2026-12-08T20:40:20+00:00",
-  "sha256": "cf6c968f778ddf41e2a457796e50d5154d9e7811a39ca9cd687ef4ce7c6b02b8",
-  "taille": 11669189,
+  "recupere_le": "2026-12-09T20:57:15+00:00",
+  "sha256": "09ba8983028c5a6869bb2d466aefb3ff231e05c66b1117bbca3b9f3797769b37",
+  "taille": 11702495,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
  },
  "historique_mandats": {
-  "derniere_modification": "Tue, 08 Dec 2026 01:34:12 GMT",
+  "derniere_modification": "Wed, 09 Dec 2026 01:34:43 GMT",
   "echecs_consecutifs": 0,
   "fichier": "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip",
-  "recupere_le": "2026-12-08T18:18:10+00:00",
-  "sha256": "61c7650f84d4b0e0201f487f2cea63c72630de430a671a77c393bd331acb9cad",
-  "taille": 13782671,
+  "recupere_le": "2026-12-09T20:51:20+00:00",
+  "sha256": "f21fd1330a6913c826d01ceb127c691ef6ac3fc71734df877d8f88c1c1d0330e",
+  "taille": 13785770,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
+  "dernier_echec": "2026-12-09T20:51:19+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 24864181)",
   "derniere_modification": "Tue, 08 Dec 2026 17:26:25 GMT",
-  "echecs_consecutifs": 0,
+  "echecs_consecutifs": 1,
   "fichier": "Scrutins.json.zip",
   "recupere_le": "2026-12-08T19:07:44+00:00",
   "sha256": "9c8f0e38b05fbef45150bc3b2f291b6bd663e8d95bf75b91fc3b0dcc9037bec2",

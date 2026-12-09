@@ -1,12 +1,11 @@
 {
  "agenda": {
-  "dernier_echec": "2026-12-09T20:54:25+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 5429989)",
-  "derniere_modification": "Tue, 08 Dec 2026 17:40:51 GMT",
-  "echecs_consecutifs": 1,
+  "derniere_modification": "Wed, 09 Dec 2026 17:40:50 GMT",
+  "echecs_consecutifs": 0,
   "fichier": "Agenda.json.zip",
-  "recupere_le": "2026-12-08T18:18:22+00:00",
-  "sha256": "fa08b9f2f44c974988292a30745a8d02474ab8d92110759a44980f8c25807b27",
-  "taille": 9084547,
+  "recupere_le": "2026-12-09T21:47:12+00:00",
+  "sha256": "b86af1dc0380af8b59a35625313bccfb419df63e62020d07549001b037cb31a7",
+  "taille": 9107552,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
@@ -73,13 +72,12 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
-  "dernier_echec": "2026-12-09T20:51:19+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 24864181)",
-  "derniere_modification": "Tue, 08 Dec 2026 17:26:25 GMT",
-  "echecs_consecutifs": 1,
+  "derniere_modification": "Wed, 09 Dec 2026 17:26:11 GMT",
+  "echecs_consecutifs": 0,
   "fichier": "Scrutins.json.zip",
-  "recupere_le": "2026-12-08T19:07:44+00:00",
-  "sha256": "9c8f0e38b05fbef45150bc3b2f291b6bd663e8d95bf75b91fc3b0dcc9037bec2",
-  "taille": 31960812,
+  "recupere_le": "2026-12-09T21:47:11+00:00",
+  "sha256": "68a56d25cb7ab667218826c110db4a5cfdffcdb809659e585f62494ca3f70293",
+  "taille": 31973569,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/scrutins/Scrutins.json.zip"
  }
 }

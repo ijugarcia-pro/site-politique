@@ -1,6 +1,6 @@
 # Délai de publication des scrutins
 
-Généré le 2026-12-09T13:00:56+00:00 par `uv run python -m scripts.mesurer_delai_publication`. Données : `data/mesures/delai_publication/`.
+Généré le 2026-12-10T04:20:13+00:00 par `uv run python -m scripts.mesurer_delai_publication`. Données : `data/mesures/delai_publication/`.
 
 ## Méthode
 
@@ -12,25 +12,25 @@ Généré le 2026-12-09T13:00:56+00:00 par `uv run python -m scripts.mesurer_del
 ## Suivi
 
 - Début du suivi : 2026-10-07T11:31:14+00:00. La référence, c'est-à-dire l'archive du 2026-10-07T10:26:12+00:00, contenait les scrutins 1 à 8560. Ils ne sont pas mesurés.
-- Versions observées après la référence : 185
+- Versions observées après la référence : 186
 - Écart entre deux versions : min 6,0 h · médiane 6,0 h · 90 % ≤ 12,0 h · max 42,0 h
-- Heure (UTC) des versions : 04 h : 16 · 05 h : 29 · 10 h : 13 · 11 h : 28 · 16 h : 17 · 17 h : 35 · 22 h : 16 · 23 h : 31
+- Heure (UTC) des versions : 04 h : 16 · 05 h : 29 · 10 h : 13 · 11 h : 28 · 16 h : 17 · 17 h : 35 · 22 h : 16 · 23 h : 32
 
 ## Délais
 
-**Tous les scrutins** : 1821 scrutins
+**Tous les scrutins** : 1824 scrutins
 
 - Depuis la fin prévue de la séance (borne basse) : min 0,1 h · médiane 6,4 h · 90 % ≤ 18,4 h · max 34,4 h
 - Depuis le début de la séance (borne haute) : min 2,4 h · médiane 4,4 h · 90 % ≤ 15,4 h · max 40,4 h
-- Publiés au plus tard le lendemain du vote à 8 h : 1679 sur 1821
-- Répartition depuis la fin prévue : moins de 1 h : 63 · 3 à 6 h : 238 · 6 à 12 h : 340 · 12 à 24 h : 121 · plus de 24 h : 27
+- Publiés au plus tard le lendemain du vote à 8 h : 1682 sur 1824
+- Répartition depuis la fin prévue : moins de 1 h : 63 · 3 à 6 h : 241 · 6 à 12 h : 340 · 12 à 24 h : 121 · plus de 24 h : 27
 
-**Scrutins solennels** : 7 scrutins
+**Scrutins solennels** : 9 scrutins
 
-- Depuis la fin prévue de la séance (borne basse) : min 4,0 h · médiane 4,9 h · 90 % ≤ 7,1 h · max 7,1 h
-- Depuis le début de la séance (borne haute) : min 3,5 h · médiane 8,9 h · 90 % ≤ 9,5 h · max 9,5 h
-- Publiés au plus tard le lendemain du vote à 8 h : 7 sur 7
-- Répartition depuis la fin prévue : 3 à 6 h : 4 · 6 à 12 h : 1
+- Depuis la fin prévue de la séance (borne basse) : min 4,0 h · médiane 4,5 h · 90 % ≤ 7,1 h · max 7,1 h
+- Depuis le début de la séance (borne haute) : min 3,5 h · médiane 9,4 h · 90 % ≤ 10,4 h · max 10,4 h
+- Publiés au plus tard le lendemain du vote à 8 h : 9 sur 9
+- Répartition depuis la fin prévue : 3 à 6 h : 6 · 6 à 12 h : 1
 
 ## Versions observées
 
@@ -222,3 +222,4 @@ Généré le 2026-12-09T13:00:56+00:00 par `uv run python -m scripts.mesurer_del
 | 2026-12-08T11:26:07+00:00 | 2026-12-08T13:30:31+00:00 | 10381 | 10381 | 0 |
 | 2026-12-08T23:27:04+00:00 | 2026-12-09T00:51:25+00:00 | 10381 | 10381 | 0 |
 | 2026-12-09T11:26:23+00:00 | 2026-12-09T12:58:05+00:00 | 10381 | 10381 | 0 |
+| 2026-12-09T23:26:35+00:00 | 2026-12-10T04:20:12+00:00 | 10384 | 10384 | 3 |

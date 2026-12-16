@@ -45,12 +45,12 @@
   "url": "https://static.data.gouv.fr/resources/contours-geographiques-des-circonscriptions-legislatives/20240613-191520/circonscriptions-legislatives-p10.geojson"
  },
  "deputes_actifs": {
-  "derniere_modification": "Tue, 15 Dec 2026 02:50:42 GMT",
+  "derniere_modification": "Wed, 16 Dec 2026 02:50:36 GMT",
   "echecs_consecutifs": 0,
   "fichier": "AMO10_deputes_actifs_mandats_actifs_organes.json.zip",
-  "recupere_le": "2026-12-15T05:23:47+00:00",
-  "sha256": "0156026890d55fd9162b6a8ab135b671673eb60dc8386388ec209ad35bca7518",
-  "taille": 4895607,
+  "recupere_le": "2026-12-16T03:49:27+00:00",
+  "sha256": "0b73c328acc85dba0248b7cb1ee0fd6c8665ba76b856a3bcd341640e1fdc6e03",
+  "taille": 4895482,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
  },
  "dossiers_legislatifs": {

@@ -1,11 +1,11 @@
 {
  "agenda": {
-  "derniere_modification": "Mon, 14 Dec 2026 23:40:52 GMT",
+  "derniere_modification": "Tue, 15 Dec 2026 23:40:52 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Agenda.json.zip",
-  "recupere_le": "2026-12-15T01:29:32+00:00",
-  "sha256": "f4ed86e9a5e21b4c36871b6e0c21976cb35465d5f801690fc41b929d13c04260",
-  "taille": 9206770,
+  "recupere_le": "2026-12-16T02:15:49+00:00",
+  "sha256": "5631b7a28d55fcc0f307af61a697572b6fade88be0c174b73fda8eceebcc2e46",
+  "taille": 9223733,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
@@ -63,21 +63,21 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
  },
  "historique_mandats": {
-  "derniere_modification": "Tue, 15 Dec 2026 01:34:40 GMT",
+  "derniere_modification": "Wed, 16 Dec 2026 01:34:25 GMT",
   "echecs_consecutifs": 0,
   "fichier": "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip",
-  "recupere_le": "2026-12-15T02:52:23+00:00",
-  "sha256": "85e884f95c9cbf6f80fc6b7f7cfa4e078d7e093ee107100d532b5e354ea90eb3",
-  "taille": 13790285,
+  "recupere_le": "2026-12-16T02:15:46+00:00",
+  "sha256": "877c55d7ff7fbefba13ea25b101b6723ffa81e51638f866fd34ff7dbb6e790bb",
+  "taille": 13791741,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
-  "derniere_modification": "Mon, 14 Dec 2026 23:26:00 GMT",
+  "derniere_modification": "Tue, 15 Dec 2026 23:27:00 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Scrutins.json.zip",
-  "recupere_le": "2026-12-15T01:29:16+00:00",
-  "sha256": "f63191d539687b5c5d52283908c3f081bfb480a7e405dd6821a0aad3532e8d6d",
-  "taille": 32095454,
+  "recupere_le": "2026-12-16T02:15:26+00:00",
+  "sha256": "6d1b7c4107a2ce9cddf8bf62d10b528091784262513195053b51b107751f3d2d",
+  "taille": 32197792,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/scrutins/Scrutins.json.zip"
  }
 }

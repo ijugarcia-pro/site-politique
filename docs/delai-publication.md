@@ -1,6 +1,6 @@
 # Délai de publication des scrutins
 
-Généré le 2026-12-18T20:42:28+00:00 par `uv run python -m scripts.mesurer_delai_publication`. Données : `data/mesures/delai_publication/`.
+Généré le 2026-12-19T00:48:43+00:00 par `uv run python -m scripts.mesurer_delai_publication`. Données : `data/mesures/delai_publication/`.
 
 ## Méthode
 
@@ -12,18 +12,18 @@ Généré le 2026-12-18T20:42:28+00:00 par `uv run python -m scripts.mesurer_del
 ## Suivi
 
 - Début du suivi : 2026-10-07T11:31:14+00:00. La référence, c'est-à-dire l'archive du 2026-10-07T10:26:12+00:00, contenait les scrutins 1 à 8560. Ils ne sont pas mesurés.
-- Versions observées après la référence : 198
+- Versions observées après la référence : 199
 - Écart entre deux versions : min 6,0 h · médiane 6,0 h · 90 % ≤ 12,0 h · max 42,0 h
-- Heure (UTC) des versions : 04 h : 16 · 05 h : 34 · 10 h : 13 · 11 h : 31 · 16 h : 17 · 17 h : 37 · 22 h : 16 · 23 h : 34
+- Heure (UTC) des versions : 04 h : 16 · 05 h : 34 · 10 h : 13 · 11 h : 31 · 16 h : 17 · 17 h : 37 · 22 h : 16 · 23 h : 35
 
 ## Délais
 
-**Tous les scrutins** : 1942 scrutins
+**Tous les scrutins** : 1946 scrutins
 
 - Depuis la fin prévue de la séance (borne basse) : min 0,1 h · médiane 6,4 h · 90 % ≤ 18,4 h · max 34,4 h
 - Depuis le début de la séance (borne haute) : min 2,4 h · médiane 8,4 h · 90 % ≤ 16,4 h · max 40,4 h
-- Publiés au plus tard le lendemain du vote à 8 h : 1795 sur 1942
-- Répartition depuis la fin prévue : moins de 1 h : 63 · 3 à 6 h : 241 · 6 à 12 h : 426 · 12 à 24 h : 148 · plus de 24 h : 27
+- Publiés au plus tard le lendemain du vote à 8 h : 1799 sur 1946
+- Répartition depuis la fin prévue : moins de 1 h : 63 · 3 à 6 h : 245 · 6 à 12 h : 426 · 12 à 24 h : 148 · plus de 24 h : 27
 
 **Scrutins solennels** : 14 scrutins
 
@@ -235,3 +235,4 @@ Généré le 2026-12-18T20:42:28+00:00 par `uv run python -m scripts.mesurer_del
 | 2026-12-18T05:26:39+00:00 | 2026-12-18T09:52:23+00:00 | 10502 | 10502 | 0 |
 | 2026-12-18T11:26:24+00:00 | 2026-12-18T16:23:12+00:00 | 10502 | 10502 | 0 |
 | 2026-12-18T17:26:57+00:00 | 2026-12-18T20:42:19+00:00 | 10502 | 10502 | 0 |
+| 2026-12-18T23:26:13+00:00 | 2026-12-19T00:43:20+00:00 | 10506 | 10506 | 4 |

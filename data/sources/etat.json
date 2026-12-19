@@ -1,11 +1,11 @@
 {
  "agenda": {
-  "derniere_modification": "Fri, 18 Dec 2026 11:40:53 GMT",
+  "derniere_modification": "Sat, 19 Dec 2026 05:40:46 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Agenda.json.zip",
-  "recupere_le": "2026-12-18T12:37:00+00:00",
-  "sha256": "5453bb45e20c45d494630d47ddae50d4bfb1e477501eede520dda28711dcd120",
-  "taille": 9263120,
+  "recupere_le": "2026-12-19T11:56:56+00:00",
+  "sha256": "1f869a0a21d790607bb645dba30e94d68d4eb7c823c3c8e1be58556651d7a0aa",
+  "taille": 9270815,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
  "amendements": {
@@ -45,12 +45,12 @@
   "url": "https://static.data.gouv.fr/resources/contours-geographiques-des-circonscriptions-legislatives/20240613-191520/circonscriptions-legislatives-p10.geojson"
  },
  "deputes_actifs": {
-  "derniere_modification": "Fri, 18 Dec 2026 02:50:39 GMT",
+  "derniere_modification": "Sat, 19 Dec 2026 02:50:38 GMT",
   "echecs_consecutifs": 0,
   "fichier": "AMO10_deputes_actifs_mandats_actifs_organes.json.zip",
-  "recupere_le": "2026-12-18T12:36:59+00:00",
-  "sha256": "c86ec00f2829d4fcbc65a1a88831c54b1339a3838508cd7e63b1fba9d4e454a6",
-  "taille": 4895094,
+  "recupere_le": "2026-12-19T11:56:56+00:00",
+  "sha256": "86a7a63798d76a093da5281c024c833d332be6e6c4b4b68f5ef9d849cb2afba3",
+  "taille": 4893391,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/deputes_actifs_mandats_actifs_organes/AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
  },
  "dossiers_legislatifs": {
@@ -63,21 +63,21 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
  },
  "historique_mandats": {
-  "derniere_modification": "Fri, 18 Dec 2026 01:34:31 GMT",
+  "derniere_modification": "Sat, 19 Dec 2026 01:34:11 GMT",
   "echecs_consecutifs": 0,
   "fichier": "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip",
-  "recupere_le": "2026-12-18T12:36:59+00:00",
-  "sha256": "8b4096c1dcc4c59505a146faa140059f00eb342e76950f8ed1f057e37079194c",
-  "taille": 13794740,
+  "recupere_le": "2026-12-19T11:56:56+00:00",
+  "sha256": "5246233b69e6853bfd0608ab23f1805fb1d2e6f0d441b81cfe4dd7d987530feb",
+  "taille": 13794913,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
-  "derniere_modification": "Fri, 18 Dec 2026 11:26:24 GMT",
+  "derniere_modification": "Sat, 19 Dec 2026 05:26:39 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Scrutins.json.zip",
-  "recupere_le": "2026-12-18T12:36:58+00:00",
-  "sha256": "c9a4e1f296e838d795b45c018015d23d7d1bd4e5819601fa13826df22ae5e5ca",
-  "taille": 32355079,
+  "recupere_le": "2026-12-19T11:56:55+00:00",
+  "sha256": "517ba1ea455139ebcb8672a833a886c41664dad2bf42ce21f58a08154b163bf9",
+  "taille": 32366141,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/scrutins/Scrutins.json.zip"
  }
 }

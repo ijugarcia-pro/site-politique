@@ -1,10 +1,10 @@
 {
  "agenda": {
-  "derniere_modification": "Sat, 19 Dec 2026 05:40:46 GMT",
+  "derniere_modification": "Sat, 19 Dec 2026 11:40:47 GMT",
   "echecs_consecutifs": 0,
   "fichier": "Agenda.json.zip",
-  "recupere_le": "2026-12-19T11:56:56+00:00",
-  "sha256": "1f869a0a21d790607bb645dba30e94d68d4eb7c823c3c8e1be58556651d7a0aa",
+  "recupere_le": "2026-12-19T12:55:29+00:00",
+  "sha256": "a980c26aa5ef63b460fd75a850a1fa81ef6af98484cf67d6e7b886b1e18b1b5f",
   "taille": 9270815,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/reunions/Agenda.json.zip"
  },
@@ -72,8 +72,9 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
+  "dernier_echec": "2026-12-19T12:54:54+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 18530327)",
   "derniere_modification": "Sat, 19 Dec 2026 05:26:39 GMT",
-  "echecs_consecutifs": 0,
+  "echecs_consecutifs": 1,
   "fichier": "Scrutins.json.zip",
   "recupere_le": "2026-12-19T11:56:55+00:00",
   "sha256": "517ba1ea455139ebcb8672a833a886c41664dad2bf42ce21f58a08154b163bf9",

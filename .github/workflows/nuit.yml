@@ -106,6 +106,14 @@ jobs:
           npm test
           npm run build
 
+      # Un même député ne doit pas revenir trop souvent comme jumeau (décision du 21 déc. 2026).
+      # Une alerte, jamais un blocage : le site se publie quand même.
+      - name: Contrôle de diversité du jumeau (visiteurs simulés)
+        if: steps.site.outcome == 'success'
+        continue-on-error: true
+        working-directory: site
+        run: node scripts/diversite-jumeau.mjs --alerte=../data/raw/alerte_diversite.md
+
       - name: Déploiement sur Cloudflare Pages
         if: steps.site.outcome == 'success' && github.ref == 'refs/heads/main'
         env:
@@ -197,4 +205,16 @@ jobs:
             gh issue comment "$ouverte" --body-file data/raw/alerte_controles.md
           else
             gh issue create --title "$titre" --body-file data/raw/alerte_controles.md
+          fi
+
+      - name: Alerter si un même député revient trop souvent comme jumeau
+        if: always() && hashFiles('data/raw/alerte_diversite.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titre="Jumeau : un même député revient trop souvent"
+          ouverte=$(gh issue list --state open --search "\"$titre\" in:title" --json number --jq '.[0].number')
+          # Une issue ouverte suffit : pas un commentaire de plus chaque nuit.
+          if [ -z "$ouverte" ]; then
+            gh issue create --title "$titre" --body-file data/raw/alerte_diversite.md
           fi

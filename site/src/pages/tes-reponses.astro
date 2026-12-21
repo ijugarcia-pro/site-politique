@@ -73,6 +73,7 @@ const FILTRES = [
   import { reponses } from '../lib/navigateur.ts';
   import { palierAtteint, prochainPalier, votesTranches } from '../lib/paliers.ts';
   import { profil, type Matrice } from '../lib/profil.ts';
+  import { graine } from '../lib/tirage.ts';
   import { donnee } from '../lib/matrice-cache.ts';
   import { etatSeance } from '../lib/seances.ts';
   import { $, mesReps, pluriel } from '../lib/trancher.ts';
@@ -156,7 +157,7 @@ const FILTRES = [
     const carteJumeau = $<HTMLAnchorElement>('[data-rep-jumeau]');
     if (palierAtteint(n)) {
       const m: Matrice = await donnee('matrice.json');
-      const j = profil(m, reps).jumeau;
+      const j = profil(m, reps, graine()).jumeau;
       $('[data-rep-jumeau-n]').textContent = String(j?.identiques ?? 0);
       $('[data-rep-jumeau-texte]').textContent = j ? `fois comme ton jumeau, ${j.ligne.n}` : 'fois comme ton jumeau';
       if (j) carteJumeau.href = `/deputes/${j.ligne.u}/`;

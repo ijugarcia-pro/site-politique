@@ -1,5 +1,5 @@
 // Mesure du lot V1 (t72) : combien de députés en exercice tombent dans chaque niveau d'accord,
-// avant (accord lissé (m + 2) / (n + 4) sur les votes en commun) et après (identiques / N), pour
+// avant (identiques / N, règle du 22 oct. 2026) et après (proximité, règle du 21 déc.), pour
 // des profils types de 25 réponses : les votes du quiz et des lots du parcours (data/quiz.json,
 // data/lots.json), répondus comme la majorité des députés qui ont voté, puis comme la position de
 // chaque groupe. Rien n'est publié : les chiffres sont pour Julien.
@@ -31,14 +31,13 @@ const majorite = (k) => {
 const profils = [['majorité des députés', reponses(majorite)],
   ...matrice.groupes.map((g) => [`position du groupe ${g.sigle}`, reponses((k) => g.s[k])])];
 
-const lisse = (m, n) => (m + 2) / (n + 4);
 const indice = (x) => NIVEAUX.findIndex((t) => x < t.jusqua);
 
 console.log(`${votes.length} votes du quiz et des lots du parcours dans la matrice.`);
 console.log(`Niveaux : ${NIVEAUX.map((t) => t.libelle).join(' · ')} (+ « aucun vote exprimé »)\n`);
 for (const [nom, reps] of profils) {
   const mes = colonnes(matrice, reps);
-  const p = profil(matrice, reps);
+  const p = profil(matrice, reps, 'mesure');
   const avant = [0, 0, 0, 0, 0];
   const apres = [0, 0, 0, 0, 0];
   for (const d of matrice.deputes.filter((x) => x.e === 1)) {
@@ -46,18 +45,18 @@ for (const [nom, reps] of profils) {
     for (const [i, l] of mes) {
       if ('PCA'.includes(d.s[i])) { n++; if (d.s[i] === l) m++; }
     }
-    avant[n ? indice(lisse(m, n)) : 4]++;
+    avant[n ? indice(m / mes.length) : 4]++;
   }
   const classes = new Map(p.deputes.map((x) => [x.ligne.u, x]));
   for (const d of matrice.deputes.filter((x) => x.e === 1)) {
     const x = classes.get(d.u);
-    apres[x ? indice(x.part) : 4]++;
+    apres[x ? indice(x.proximite) : 4]++;
   }
   console.log(`${nom} (${p.reponses} réponses)`);
   console.log(`  avant : ${avant.join(' · ')}`);
   console.log(`  après : ${apres.join(' · ')}`);
   if (p.jumeau) {
-    console.log(`  jumeau : ${p.jumeau.ligne.n}, ${p.jumeau.identiques} votes comme toi sur ${p.reponses}`
-      + `${p.egalites ? `, et ${p.egalites} autre(s) à égalité` : ''}`);
+    console.log(`  jumeau : ${p.jumeau.ligne.n}, ${p.jumeau.identiques} votes comme toi sur ${p.jumeau.votes}, `
+      + `tiré parmi ${p.proches.length}`);
   }
 }

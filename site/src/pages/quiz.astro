@@ -1,6 +1,6 @@
 ---
-// Le quiz d'entrée (VDEF, lot V5 ; maquettes 02, 02b, 03, 04) : les 10 votes choisis par Julien
-// (data/quiz.json), tranchés sur la tribune (components/vdef/Trancher.astro), révélés dans la
+// Le quiz d'entrée (VDEF, lot V5 ; maquettes 02, 02b, 03, 04) : 10 votes tirés au sort pour ce
+// visiteur (lib/tirage.ts) parmi ceux choisis par Julien (data/quiz.json, data/lots.json), tranchés sur la tribune (components/vdef/Trancher.astro), révélés dans la
 // salle. À la fin, « Ta place est prête » (palier 1, à 10 votes tranchés) : le personnage marche
 // jusqu'au siège du jumeau, les 3 groupes les plus proches, « Voir depuis ton siège »,
 // « Partager » (les stories, dessinées dans le navigateur) et « 3 votes de plus ». Tout est
@@ -8,10 +8,11 @@
 import Base from '../layouts/Base.astro';
 import Bouton from '../components/vdef/Bouton.astro';
 import Trancher from '../components/vdef/Trancher.astro';
-import { composition, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
+import { composition, lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
 import { siegeDansFond } from '../salle3d/projection.ts';
 
-const cartes = questionsQuiz();
+const parQuiz = questionsQuiz().length;
+const cartes = [...questionsQuiz(), ...lotsDeVotes().flat()];
 const donnees = JSON.stringify({
   // Le député de chaque siège de la salle, dans l'ordre de la composition (salle 3D, stories).
   sieges: composition().sieges.map((s) => s.depute ?? null),
@@ -21,11 +22,12 @@ const donnees = JSON.stringify({
     return p ? [Math.round(p.x * 1e4) / 1e4, Math.round(p.y * 1e4) / 1e4] : null;
   }),
   lots: lotsDuParcours(),
+  parQuiz,
   horsMatrice: scrutins().filter((s) => s.motion_censure).map((s) => s.uid),
 }).replace(/</g, '\\u003c');
 ---
 <Base titre="Le quiz d'entrée" fond="tribune" vueSalle="tribune"
-  focus={{ quitter: '/', total: cartes.length, libelle: `Question 1 sur ${cartes.length}` }}
+  focus={{ quitter: '/', total: parQuiz, libelle: `Question 1 sur ${parQuiz}` }}
   description="10 vrais votes de l'Assemblée, puis le groupe et le député qui votent le plus comme toi.">
   <Trancher cartes={cartes}>
     <div class="ecran fin" slot="fin" data-ecran="resultat" hidden>
@@ -73,8 +75,9 @@ const donnees = JSON.stringify({
   import { lireJSON, repondre } from '../lib/navigateur.ts';
   import { etatLots, prochainLot } from '../lib/lots.ts';
   import { jumeauVisible, palierAtteint, phraseSeuilJumeau, prochainPalier } from '../lib/paliers.ts';
-  import { partCommeToi, profil, VOTES_FIABLES, type Matrice, type Reponse } from '../lib/profil.ts';
+  import { partCommeToi, phraseAccord, phraseProches, profil, VOTES_FIABLES, type Matrice, type Reponse } from '../lib/profil.ts';
   import { donnee } from '../lib/matrice-cache.ts';
+  import { dansMonOrdre, graine } from '../lib/tirage.ts';
   import { $, mesReps, pluriel, tranches, trancher } from '../lib/trancher.ts';
   import { CLE_PERSONNAGE, lireApparence } from '../salle3d/apparence.ts';
   // Les stories ne se chargent qu'au clic sur « Partager » : le quiz reste léger.
@@ -85,10 +88,11 @@ const donnees = JSON.stringify({
   document.addEventListener('astro:page-load', () => {
     const brut = document.querySelector('[data-donnees-quiz]')?.textContent;
     if (!brut) return;
-    const { sieges, reperes, lots: nLots, horsMatrice } = JSON.parse(brut) as { sieges: (string | null)[];
-      reperes: ([number, number] | null)[]; lots: number; horsMatrice: string[] };
+    const { sieges, reperes, lots: nLots, parQuiz, horsMatrice } = JSON.parse(brut) as { sieges: (string | null)[];
+      reperes: ([number, number] | null)[]; lots: number; parQuiz: number; horsMatrice: string[] };
     const hors = new Set(horsMatrice);
-    const t = trancher({ mot: 'Question', libelleSuivant: (i) => (i + 1 < t.questions.length ? 'Question suivante' : 'Voir ma place') });
+    const t = trancher({ mot: 'Question', choix: (q) => dansMonOrdre(q, parQuiz).slice(0, parQuiz),
+      libelleSuivant: (i) => (i + 1 < t.questions.length ? 'Question suivante' : 'Voir ma place') });
     const { questions } = t;
     const etat = lireJSON<{ i: number; fini: boolean }>(CLE, { i: 0, fini: false });
     const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage indisponible */ } };
@@ -104,7 +108,7 @@ const donnees = JSON.stringify({
       t.annoncer($('[data-annonce-fin]'), hors);
       const m = await matrice;
       const reps = mesReps();
-      const p = profil(m, reps);
+      const p = profil(m, reps, graine());
       const n = tranches(hors);
       const j = jumeauVisible(n) ? p.jumeau : null;
       const groupe = (uid: string | null) => m.groupes.find((g) => g.u === uid);
@@ -118,8 +122,7 @@ const donnees = JSON.stringify({
         b.textContent = j.ligne.n;
         const g = groupe(j.ligne.g);
         phrase.replaceChildren('Tu sièges à la place de ', b, g ? `, ${g.libelle}. ` : ', non inscrit. ',
-          `Sur tes ${pluriel(p.reponses, 'vote')} : ${pluriel(j.identiques, 'vote')} comme toi`
-          + (p.egalites ? ` (et ${pluriel(p.egalites, 'autre député')} à égalité).` : '.'));
+          `${phraseAccord(j, p.reponses)}. ${phraseProches(p.proches)}`);
         // La salle 3D ne s'ouvre qu'ici, à la demande (cadrage MVP, lot 3) : il marche jusqu'au
         // siège la première fois ; ensuite, il y est déjà assis. Sans 3D (pas de WebGL, appareil
         // trop lent), l'image du dernier dévoilement reste, avec le repère sur sa place.
@@ -163,7 +166,7 @@ const donnees = JSON.stringify({
         nom.textContent = x.ligne.libelle;
         const sur = document.createElement('span');
         sur.className = 'sur';
-        sur.textContent = r === 0 ? `${x.identiques} votes sur ${p.reponses}` : `${x.identiques} sur ${p.reponses}`;
+        sur.textContent = r === 0 ? `${pluriel(x.identiques, 'vote')} sur ${x.votes}` : `${x.identiques} sur ${x.votes}`;
         li.append(rang, nom, sur);
         return li;
       }));
@@ -188,7 +191,7 @@ const donnees = JSON.stringify({
       }
       const rp = assis ? reperes[k] : null;
       stories = {
-        jumeau: j ? { nom: j.ligne.n, identiques: j.identiques, sur: p.reponses,
+        jumeau: j ? { nom: j.ligne.n, identiques: j.identiques, sur: j.votes,
           groupe: groupe(j.ligne.g)?.libelle ?? 'Non inscrit' } : null,
         contre, repere: rp ? { x: rp[0], y: rp[1] } : null, votes: p.reponses,
       };

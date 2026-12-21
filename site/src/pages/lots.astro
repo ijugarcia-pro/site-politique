@@ -1,6 +1,6 @@
 ---
 // Les lots de votes (t44 ; VDEF, lot V5) : après le quiz, des lots de 3 votes passés
-// (data/lots.json, choix de Julien), tranchés sur la tribune et révélés dans la salle
+// (tout ce que le quiz de ce visiteur n'a pas pris, dans son ordre : lib/tirage.ts), tranchés sur la tribune et révélés dans la salle
 // (components/vdef/Trancher.astro). Fin de lot, sur le modèle de la fin de séance (maquette 07) :
 // tes 3 réponses et leur issue, la progression vers le prochain palier, « Lot suivant » ; jamais
 // plus de 3 votes d'affilée. Après les lots du parcours viennent les lots facultatifs (t47) :
@@ -9,10 +9,11 @@
 import Base from '../layouts/Base.astro';
 import Bouton from '../components/vdef/Bouton.astro';
 import Trancher from '../components/vdef/Trancher.astro';
-import { lotsDeVotes, lotsDuParcours, scrutins } from '../lib/donnees.ts';
+import { lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
 
 const lots = lotsDeVotes();
-const cartes = lots.flat();
+const quiz = questionsQuiz();
+const cartes = [...quiz, ...lots.flat()];
 const parLot = lots[0].length;
 const parcours = lotsDuParcours();
 const horsMatrice = scrutins().filter((s) => s.motion_censure).map((s) => s.uid);
@@ -36,7 +37,7 @@ const horsMatrice = scrutins().filter((s) => s.motion_censure).map((s) => s.uid)
       </div>
     </div>
   </Trancher>
-  <script type="application/json" data-par-lot set:html={JSON.stringify({ parLot, parcours, horsMatrice })}></script>
+  <script type="application/json" data-par-lot set:html={JSON.stringify({ parLot, parcours, parQuiz: quiz.length, horsMatrice })}></script>
 </Base>
 
 <script>
@@ -44,15 +45,17 @@ const horsMatrice = scrutins().filter((s) => s.motion_censure).map((s) => s.uid)
   import { ANCRE_AFFINER, etatLots, sauverLots, suiteDesLots } from '../lib/lots.ts';
   import { prochainPalier } from '../lib/paliers.ts';
   import type { Reponse } from '../lib/profil.ts';
+  import { dansMonOrdre } from '../lib/tirage.ts';
   import { $, mesReps, pluriel, tranches, trancher } from '../lib/trancher.ts';
 
   document.addEventListener('astro:page-load', () => {
     const brut = document.querySelector('[data-par-lot]')?.textContent;
     if (!brut) return;
-    const { parLot, parcours, horsMatrice } = JSON.parse(brut) as { parLot: number; parcours: number; horsMatrice: string[] };
+    const { parLot, parcours, parQuiz, horsMatrice } = JSON.parse(brut) as { parLot: number; parcours: number; parQuiz: number; horsMatrice: string[] };
     const hors = new Set(horsMatrice);
     const etat = etatLots();
     const t = trancher({
+      choix: (q) => dansMonOrdre(q, parQuiz).slice(parQuiz),
       rang: (i) => ({ n: i % parLot, total: parLot }),
       libelleSuivant: (i) => (i % parLot + 1 < parLot ? 'Vote suivant' : 'Fin du lot'),
     });

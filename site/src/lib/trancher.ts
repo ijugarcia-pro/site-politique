@@ -44,13 +44,16 @@ export interface Options {
    *  toutes les questions de la page ; et le mot du compteur (« Question », « Vote »). */
   rang?: (i: number) => { n: number; total: number };
   mot?: string;
+  /** L'ordre et le choix des questions pour ce visiteur (lib/tirage.ts) ; par défaut, toutes. */
+  choix?: (questions: QuestionTrancher[]) => QuestionTrancher[];
   /** Le libellé du bouton de la révélation après la question i. */
   libelleSuivant: (i: number) => string;
 }
 
-export function trancher({ rang, mot = 'Vote', libelleSuivant }: Options) {
-  const { questions, revelation: positions } = JSON.parse($('[data-donnees-trancher]').textContent!) as
+export function trancher({ rang, mot = 'Vote', choix = (q) => q, libelleSuivant }: Options) {
+  const { questions: toutes, revelation: positions } = JSON.parse($('[data-donnees-trancher]').textContent!) as
     { questions: QuestionTrancher[]; revelation?: PositionsRevelation };
+  const questions = choix(toutes);
   const racineSalle = document.querySelector<HTMLElement>('[data-salle-vdef]');
   const salle: Pilote | null = racineSalle ? salle3D(racineSalle) : null;
   const place = rang ?? ((i: number) => ({ n: i, total: questions.length }));

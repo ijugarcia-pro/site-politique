@@ -102,7 +102,8 @@ const donnees = JSON.stringify({ theme, sur, votes: votes.map((v) => ({ uid: v.s
 <script>
   import { reponses } from '../../lib/navigateur.ts';
   import { jumeauVisible, phraseSeuilJumeau, SEUIL_DOSSIER, votesTranches } from '../../lib/paliers.ts';
-  import { profil, type Matrice, type Reponse } from '../../lib/profil.ts';
+  import { phraseAccord, profil, type Matrice, type Reponse } from '../../lib/profil.ts';
+  import { graine } from '../../lib/tirage.ts';
   import { donnee } from '../../lib/matrice-cache.ts';
 
   document.addEventListener('astro:page-load', async () => {
@@ -160,8 +161,8 @@ const donnees = JSON.stringify({ theme, sur, votes: votes.map((v) => ({ uid: v.s
     }
     try {
       const m: Matrice = await donnee('matrice.json');
-      const p = profil(m, surTheme);
-      const general = profil(m, tous).jumeau;
+      const p = profil(m, surTheme, graine());
+      const general = profil(m, tous, graine()).jumeau;
       const j = p.jumeau;
       $('[data-synthese-etiquette]').textContent = `Ton jumeau sur ${d.sur}`;
       if (!j) {
@@ -171,8 +172,8 @@ const donnees = JSON.stringify({ theme, sur, votes: votes.map((v) => ({ uid: v.s
       }
       const g = m.groupes.find((x) => x.u === j.ligne.g);
       $('[data-synthese-titre]').textContent = `${j.ligne.n} · ${g?.sigle ?? 'non inscrit'}`;
-      $('[data-synthese-texte]').textContent = `A voté comme toi sur ${j.identiques} de tes ${pluriel(p.reponses, 'vote')} du thème`
-        + (p.egalites ? ` (et ${pluriel(p.egalites, 'autre député')} à égalité)` : '')
+      $('[data-synthese-texte]').textContent = `Sur tes ${pluriel(p.reponses, 'vote')} du thème : ${phraseAccord(j, p.reponses)}`
+        + (p.proches.length > 1 ? ` (tiré au sort parmi ${p.proches.length} députés aussi proches)` : '')
         + (general && general.ligne.u === j.ligne.u ? '. C’est aussi ton jumeau sur l’ensemble de tes votes.' : '. Ce n’est pas ton jumeau sur l’ensemble de tes votes.');
     } catch { /* hors ligne : pas de jumeau */ }
   });

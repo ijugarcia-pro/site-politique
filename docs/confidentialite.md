@@ -19,6 +19,7 @@ Tout ce qui suit est enregistré dans ton navigateur uniquement (son « stockage
 | Tes réponses aux votes (pour ou contre), avec leur date | Calculer ton hémicycle, ton jumeau, ta précision | `578e.reponses.v1` |
 | Tes réponses et tes pronostics de la séance de la semaine, ta série | La séance, le verdict, la série | `578e.seances.v1` |
 | Où tu en es du quiz et des lots de votes | Reprendre là où tu t'étais arrêté | `578e.quiz.v1`, `578e.lots.v1` |
+| Deux tirages au sort faits une seule fois : l'ordre de tes votes, et un code qui départage les députés aussi proches de toi | Te proposer tes propres questions, et garder le même jumeau d'une page à l'autre | `578e.tirage.v1` |
 | Le député que tu as choisi (son identifiant public) | Afficher ton député | `578e.depute.v1` |
 | Les verdicts que tu as déjà découverts (numéros des scrutins) | Ne pas te refaire découvrir un verdict déjà vu | `578e.verdicts-vus.v1` |
 | Les paliers déjà annoncés (« Ta place », « La salle éclairée », « Ton bilan ») | Ne t'annoncer un palier franchi qu'une seule fois | `578e.paliers-vus.v1` |

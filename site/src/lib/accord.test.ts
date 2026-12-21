@@ -13,21 +13,21 @@ const votes = [
 
 test('aucune réponse', () => {
   assert.deepEqual(accord(votes, {}),
-    { n: 0, identiques: 0, contraires: 0, absents: 0, taux: null });
+    { n: 0, identiques: 0, contraires: 0, absents: 0 });
 });
 
-test("une absence n'est pas un accord", () => {
-  // Absent, non-votant, ou vote hors de son mandat (V9) : compté dans N, jamais identique.
+test("une absence n'est ni un accord ni un désaccord", () => {
+  // Absent, non-votant, ou vote hors de son mandat (V9) : compté dans N, jamais identique ni contraire.
   assert.deepEqual(accord(votes, { V1: 'pour', V4: 'pour', V5: 'contre', V9: 'pour' }),
-    { n: 4, identiques: 1, contraires: 0, absents: 3, taux: 25 });
+    { n: 4, identiques: 1, contraires: 0, absents: 3 });
 });
 
 test("l'abstention du député compte comme un vote contraire", () => {
   assert.deepEqual(accord(votes, { V1: 'pour', V2: 'pour', V3: 'contre' }),
-    { n: 3, identiques: 1, contraires: 2, absents: 0, taux: 33 });
+    { n: 3, identiques: 1, contraires: 2, absents: 0 });
 });
 
 test('les motions de censure sont exclues', () => {
   assert.deepEqual(accord(votes, { V1: 'pour', V6: 'pour' }, new Set(['V6'])),
-    { n: 1, identiques: 1, contraires: 0, absents: 0, taux: 100 });
+    { n: 1, identiques: 1, contraires: 0, absents: 0 });
 });

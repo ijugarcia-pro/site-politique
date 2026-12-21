@@ -7,7 +7,7 @@
 // - « Ton bilan » (palier 3, 40 votes) : ton année en cinq images.
 
 export interface DonneesStories {
-  /** `sur` : tes votes tranchés (N) ; `identiques` : ceux où ton jumeau a voté comme toi. */
+  /** `sur` : ceux de tes votes où ton jumeau a pris position ; `identiques` : comme toi. */
   jumeau: { nom: string; groupe: string; identiques: number; sur: number } | null;
   contre: { question: string; reponse: string; part: number } | null;
   /** Ta place (le siège de ton jumeau) dans l'image fixe de la salle, x et y entre 0 et 1. */
@@ -188,13 +188,13 @@ export async function dessiner(type: TypeStory, d: DonneesStories): Promise<HTML
   if (type === 'place') {
     const j = d.jumeau;
     carte(ctx, 'Ma place', j ? `Je siège à la place de ${j.nom}.` : 'Je cherche encore ma place.',
-      j ? `${j.nom} a voté comme moi sur ${j.identiques} de mes ${pluriel(j.sur, 'vote')}. Et toi, tu siégerais où ?`
+      j ? `${j.nom} : ${pluriel(j.identiques, 'vote')} comme moi sur ${j.sur}. Et toi, tu siégerais où ?`
         : `Après ${pluriel(d.votes, 'vrai vote')} de l’Assemblée. Et toi, tu siégerais où ?`);
     poser('Moi');
   } else if (type === 'jumeau') {
     const j = d.jumeau;
     carte(ctx, 'Mon jumeau', j ? j.nom : 'Pas encore de jumeau',
-      j ? `${j.groupe}. Parmi les 577 députés, celui qui a voté comme moi sur le plus de mes votes : ${j.identiques} sur ${j.sur}. Et toi, c’est qui ton jumeau ?`
+      j ? `${j.groupe}. Parmi les 577 députés, l’un des plus proches de moi : ${pluriel(j.identiques, 'vote')} comme moi sur ${j.sur}. Et toi, c’est qui ton jumeau ?`
         : 'Et toi, c’est qui ton jumeau ?', 84);
     poser('Son siège');
   } else {
@@ -225,7 +225,7 @@ export async function dessinerBilan(d: DonneesBilan): Promise<HTMLCanvasElement[
     [d.contreCourant.sur ? `${d.contreCourant.n} sur ${d.contreCourant.sur}` : 'Aucun verdict',
       d.contreCourant.sur ? 'fois à contre-courant : j’ai voté l’inverse de ce que l’Assemblée a décidé.' : 'Pas encore de vote dont le verdict est tombé.', 'Moi'],
     [d.jumeau ? d.jumeau.nom : 'Pas encore de jumeau',
-      d.jumeau ? `Mon jumeau à l’Assemblée : ${d.jumeau.identiques} votes comme moi sur mes ${d.jumeau.sur}.` : 'Le député qui vote le plus comme moi.', 'Moi'],
+      d.jumeau ? `Mon jumeau à l’Assemblée : ${pluriel(d.jumeau.identiques, 'vote')} comme moi sur ${d.jumeau.sur}.` : 'L’un des députés les plus proches de moi.', 'Moi'],
     [d.theme ? d.theme.nom : 'Tous les thèmes',
       d.theme ? `Mon thème le plus tranché : ${pluriel(d.theme.n, 'vote')}.` : 'Pas encore de thème plus tranché que les autres.', 'Moi'],
     [d.serie ? `${pluriel(d.serie, 'semaine')} d’affilée` : 'Pas encore de série',

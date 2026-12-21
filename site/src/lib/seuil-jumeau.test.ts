@@ -19,7 +19,19 @@ test('10 votes tranchés : le seuil du jumeau et de l\'opposé', () => {
 });
 
 test('toute lecture du jumeau ou de l\'opposé d\'un profil passe par le seuil', () => {
-  const lectures = fichiers('src').filter((f) => /\b\w*(p|profil\([^)]*\))\??\.(jumeau|oppose)\b/.test(readFileSync(f, 'utf8')) && !f.endsWith('profil.ts'));
+  const lectures = fichiers('src').filter((f) => /\b\w*(p|profil\([^)]*\)?\))\??\.(jumeau|oppose)\b/.test(readFileSync(f, 'utf8')) && !f.endsWith('profil.ts'));
   assert.ok(lectures.length >= 5, `lectures trouvées : ${lectures.join(', ')}`);
   for (const f of lectures) assert.match(readFileSync(f, 'utf8'), /jumeauVisible|palierAtteint/, f);
+});
+
+test('la même graine partout : aucune page ne tire un autre jumeau', () => {
+  let appels = 0;
+  for (const f of fichiers('src/pages')) {
+    const texte = readFileSync(f, 'utf8');
+    const tous = (texte.match(/\bprofil\(/g) ?? []).length;
+    const avecGraine = (texte.match(/\bprofil\([^;\n]*?, graine\(\)\)/g) ?? []).length;
+    assert.equal(avecGraine, tous, f);
+    appels += tous;
+  }
+  assert.ok(appels >= 8, `appels trouvés : ${appels}`);
 });

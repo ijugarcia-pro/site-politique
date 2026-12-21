@@ -1,6 +1,7 @@
 ---
 // « Comment c'est calculé » (t34 ; VDEF, capture 18, lot V9) : les définitions exactes du site
-// (CLAUDE.md, décisions du 22 oct. 2026 : le jumeau en votes identiques, les paliers), avec des
+// (CLAUDE.md, décisions du 21 déc. 2026, le jumeau tiré au sort parmi les plus proches, et du 22 oct., les
+// paliers), avec des
 // exemples chiffrés. L'exemple des voix qui font basculer un résultat vient d'un vrai scrutin ;
 // l'exemple du jumeau est un calcul d'école, présenté comme tel. La section « Tes données »
 // (#tes-donnees) télécharge tes réponses (un fichier fait dans le navigateur) ou les efface.
@@ -8,7 +9,7 @@ import PageService from '../components/vdef/PageService.astro';
 import Bouton from '../components/vdef/Bouton.astro';
 import { dateLisible, lienVote, lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
 import { PALIERS, SEUIL_DOSSIER } from '../lib/paliers.ts';
-import { INTENSITES, NIVEAUX, precision, VOTES_FIABLES } from '../lib/profil.ts';
+import { CANDIDATS_MIN, INTENSITES, MARGE, MARGE_OPPOSE, NIVEAUX, precision, PRESENCE_MIN, VOTES_FIABLES } from '../lib/profil.ts';
 import { bascule } from '../lib/votes.ts';
 
 const exemple = scrutins().find((v) => v.solennel && !v.motion_censure && v.requis
@@ -19,12 +20,13 @@ const pourcent = (x: number) => `${Math.round(100 * x)} %`;
 // Les étapes de la précision : après le quiz, puis après chaque lot (parcours et facultatifs).
 const lots = lotsDeVotes();
 const parLot = lots[0].length;
+const parQuiz = questionsQuiz().length;
 const parcours = lotsDuParcours();
 const facultatifs = lots.length - parcours;
 const etapes = [0, ...lots].map((_, k) => questionsQuiz().length + parLot * k);
 const niveaux = NIVEAUX.map((t, k) => ({
   libelle: t.libelle, couleur: INTENSITES[k],
-  borne: k === 0 ? `moins de ${Math.round(100 * t.jusqua)} % de tes votes`
+  borne: k === 0 ? `moins de ${Math.round(100 * t.jusqua)} %`
     : t.jusqua === Infinity ? `${Math.round(100 * NIVEAUX[k - 1].jusqua)} % et plus`
     : `de ${Math.round(100 * NIVEAUX[k - 1].jusqua)} à ${Math.round(100 * t.jusqua)} %`,
 }));
@@ -39,17 +41,24 @@ const TEXTES_PALIERS: Record<string, string> = {
   chapeau="Tout est calculé dans ton navigateur, à partir de vrais votes de l’Assemblée nationale. Aucun axe gauche-droite : seulement des votes comparés un par un.">
   <section id="jumeau">
     <h2>Ton jumeau</h2>
-    <p>C’est le député en exercice qui a voté comme toi sur le plus grand nombre de <strong>tes</strong> votes tranchés (pour ou contre ; « Je ne sais pas » ne compte pas). Une absence ne compte pas comme un accord. À égalité, celui qui a le moins voté l’inverse de toi passe devant, puis l’ordre alphabétique. Il est montré dès un vote identique, avec le nombre de députés à égalité s’il y en a.</p>
+    <p>C’est un député en exercice, tiré au sort parmi ceux qui votent le plus comme toi. Le calcul se fait en trois temps :</p>
+    <ol>
+      <li><strong>Comparer.</strong> On ne regarde que <strong>tes</strong> votes tranchés (pour ou contre ; « Je ne sais pas » ne compte pas) et, pour chaque député, ceux où il a pris position. Une absence ne compte ni pour ni contre. Une abstention compte comme un vote différent du tien.</li>
+      <li><strong>Garder les plus proches.</strong> Il faut avoir pris position sur au moins {Math.round(100 * PRESENCE_MIN)} % de tes votes (un peu moins si moins de {CANDIDATS_MIN} députés y arrivent). La proximité vaut (votes comme toi + 2) / (votes comparés + 4) : les « + 2 » et « + 4 » évitent qu’un député passe devant avec deux ou trois votes. Tous ceux qui sont à {Math.round(100 * MARGE)} points du premier sont dits « aussi proches ».</li>
+      <li><strong>Tirer au sort.</strong> Ton navigateur en choisit un parmi eux et le garde : ton jumeau reste le même tant que tes réponses ne changent pas. La liste complète est sur <a href="/ta-place/">Ta place</a>.</li>
+    </ol>
     <div class="exemple">
       <p class="exemple-titre">Exemple (chiffres d’école)</p>
-      <p>Tu as tranché 20 votes. A a voté comme toi 15 fois, autrement 3 fois, et n’a pas voté 2 fois. B a voté comme toi 9 fois, autrement 1 fois, et n’a pas voté 10 fois. Ton jumeau est A : 15 votes comme toi sur 20, contre 9 sur 20 pour B, même si B n’a presque jamais voté autrement que toi : B n’a pas voté la moitié du temps.</p>
+      <p>Tu as tranché 20 votes. A s’est prononcé 18 fois, dont 15 comme toi : (15 + 2) / (18 + 4), soit 77 %. B s’est prononcé 10 fois, dont 9 comme toi : 79 %. Ils sont à 3 points ou moins : aussi proches de toi l’un que l’autre, et le sort choisit. C ne s’est prononcé que 4 fois, toujours comme toi : c’est trop peu pour être ton jumeau.</p>
     </div>
-    <p><strong>Ton opposé</strong> est celui qui a voté autrement que toi le plus de fois (le vote inverse, ou une abstention) ; un député toujours absent ne l’est jamais. Les <strong>groupes les plus proches</strong> se classent de la même façon, sur la position de chaque groupe.</p>
+    <p>Ton jumeau vote comme toi sur ces votes : cela ne veut pas dire que son groupe est le tien, car plusieurs groupes votent souvent pareil.</p>
+    <p><strong>Ton opposé</strong> se choisit de la même façon, à l’autre bout : tiré au sort parmi les députés à {Math.round(100 * MARGE_OPPOSE)} points du plus éloigné, dans un autre groupe que ton jumeau si possible. Les <strong>groupes les plus proches</strong> se classent avec la même proximité, sur la position de chaque groupe.</p>
+    <p>Les votes proposés ne sont pas les mêmes pour tout le monde : le quiz en tire {parQuiz} au sort, surtout des votes disputés (au moins 20 % des voix dans le camp perdant), en variant les thèmes. Tes réponses n’influencent jamais ce tirage.</p>
   </section>
 
   <section id="accord">
     <h2>« X votes comme toi sur N »</h2>
-    <p>Sur chacun de tes <em>N</em> votes tranchés, un député (ou un groupe) a voté <strong>comme toi</strong>, <strong>autrement</strong> (le vote inverse, ou une abstention), ou <strong>n’a pas voté</strong> (absent, non-votant, ou pas encore élu). Le site écrit donc « <em>X</em> votes comme toi sur <em>N</em> » ; une part, quand il en faut une, est <em>X</em> / <em>N</em>. Dans la salle éclairée, chaque siège prend une intensité selon cette part :</p>
+    <p>Sur chacun de tes <em>N</em> votes tranchés, un député (ou un groupe) a voté <strong>comme toi</strong>, <strong>autrement</strong> (le vote inverse, ou une abstention), ou <strong>n’a pas voté</strong> (absent, non-votant, ou pas encore élu). Le site écrit « <em>X</em> votes comme toi sur ceux où il s’est prononcé », et dit combien il en manque. Dans la salle éclairée, chaque siège prend une intensité selon sa proximité ; un député qui a peu voté reste au milieu :</p>
     <ul class="niveaux">
       {niveaux.map((t) => <li><span style={`background: ${t.couleur}`}></span><span class="texte-niveau"><strong>{t.libelle}</strong> : {t.borne}</span></li>)}
     </ul>
@@ -126,10 +135,10 @@ const TEXTES_PALIERS: Record<string, string> = {
 
 <script>
   // Tout effacer : réponses, pronostics, député choisi, avancement du quiz, des lots et des
-  // séances, verdicts déjà découverts, personnage, paliers annoncés. Rien d'autre à effacer :
+  // séances, tirages au sort, verdicts déjà découverts, personnage, paliers annoncés. Rien d'autre à effacer :
   // rien n'a été envoyé ailleurs. Télécharger : les mêmes clés, dans un fichier fait sur place.
   const CLES = ['578e.reponses.v1', '578e.depute.v1', '578e.quiz.v1', '578e.lots.v1', '578e.seances.v1',
-    '578e.verdicts-vus.v1', '578e.personnage.v1', '578e.paliers-vus.v1'];
+    '578e.verdicts-vus.v1', '578e.personnage.v1', '578e.paliers-vus.v1', '578e.tirage.v1'];
   document.addEventListener('astro:page-load', () => {
     const effacer = document.querySelector('[data-tout-effacer]');
     if (!effacer) return;

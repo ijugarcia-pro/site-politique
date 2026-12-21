@@ -520,3 +520,21 @@
 **Décision de Julien.** Un remplacement de député est une information à prendre en compte toute seule, sans contrôle de sa part.
 
 **Règle.** L'empreinte d'un scrutin a deux parties : toutes les cases, et les seules positions publiées par l'Assemblée (sans les absents). Si le sort et la seconde partie sont identiques, avec 5 sièges d'écart au plus, seuls des absents ont changé : le build continue et le rapport le signale (`sieges_remplaces`). Tout autre écart arrête encore le build. Les références d'avant ce jour n'ont que la première partie ; elles sont complétées au premier passage réussi. Les 18 empreintes concernées ont été réarmées dans `data/controles/publies.json`.
+
+## 2026-12-21 · Un jumeau tiré au sort parmi les plus proches
+
+**Constat (Julien).** « Lorsque l'on fait le parcours on a très souvent Jérôme Guedj. » Mesuré sur la vraie matrice avec des visiteurs simulés : cinq députés faisaient 41 % des jumeaux après le quiz et 81 % après les 37 votes. Trois causes : une absence comptait comme un désaccord, donc les plus présents gagnaient ; tout le monde avait les mêmes questions ; l'ordre alphabétique départageait les égalités.
+
+**Décision de Julien.** Un jumeau plus varié et plus personnel, contrôlé. Un tirage sans lien avec les votes est écarté : le jumeau doit vraiment voter comme le visiteur.
+
+**Règle.**
+1. Une absence ne compte ni pour ni contre : proximité = (identiques + 2) / (identiques + contraires + 4). Une abstention reste un désaccord.
+2. Il faut avoir pris position sur 40 % des votes tranchés (moins si moins de 100 députés y arrivent).
+3. Les députés à 3 points du premier sont « aussi proches » ; le jumeau est tiré au sort parmi eux. La graine du tirage est gardée dans le navigateur : même jumeau sur toutes les pages, tant que les réponses ne changent pas.
+4. Le site le dit (« 9 députés sont aussi proches de toi : en voici un, tiré au sort ») et donne la liste sur `/ta-place/`.
+5. Chaque visiteur a ses propres questions : 10 votes tirés parmi les 37 cartes (au moins 7 votes disputés, thèmes variés), puis le reste en lots de 3. Qui avait commencé garde l'ordre d'origine.
+6. L'opposé avait le même défaut (un député à 9 % des cas) : même règle, avec une marge de 8 points, car les plus éloignés sont moins nombreux.
+
+**Résultat (2 000 visiteurs simulés).** Après le quiz : 441 jumeaux différents, le plus fréquent à 1,5 %, les cinq premiers à 6,4 %. Après les 37 votes : 243, 2,6 % et 11,9 %. Ce sont des visiteurs inventés : aucune vraie réponse n'est connue, puisqu'aucune ne quitte le navigateur.
+
+**Conséquence.** Remplace la règle du 22 oct. 2026 (« Le jumeau se compte en votes identiques »), dont le principe « une absence n'est pas un accord » devient « une absence ne compte ni pour ni contre », et le départage de l'opposé du 2 nov. (Q3), gardé comme préférence. Les niveaux de la salle éclairée suivent la proximité. `scripts/diversite-jumeau.mjs` rejoue la mesure chaque nuit et ouvre une issue si un député dépasse 5 % ou les cinq premiers 20 %. Nouvelle clé du stockage local, `578e.tirage.v1`, annoncée sur `/confidentialite/` et effacée par `/calcul/`.

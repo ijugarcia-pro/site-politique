@@ -106,6 +106,7 @@ const gris = compo.sieges.map((s) => (s.depute ? '#BDBDBD' : '#FFFFFF'));
   import { deputeChoisi, lireJSON } from '../lib/navigateur.ts';
   import { jumeauVisible, palierAtteint, PALIERS, phraseSeuilJumeau, votesTranches } from '../lib/paliers.ts';
   import { comparer, colonnes, INTENSITES, NIVEAUX, niveau, profil, type Matrice } from '../lib/profil.ts';
+  import { graine } from '../lib/tirage.ts';
   import { donnee } from '../lib/matrice-cache.ts';
   import { $, mesReps, pluriel, VOYANTS } from '../lib/trancher.ts';
   import { salle3D, type RepereSalle } from '../salle3d/pilote.ts';
@@ -155,7 +156,7 @@ const gris = compo.sieges.map((s) => (s.depute ? '#BDBDBD' : '#FFFFFF'));
     if (n > 0) {
       try {
         matrice = await donnee('matrice.json') as Matrice;
-        p = profil(matrice, reps);
+        p = profil(matrice, reps, graine());
       } catch { /* hors ligne : la salle reste publique, sans comparaison */ }
     }
     const mes = matrice ? colonnes(matrice, reps) : [];
@@ -210,7 +211,7 @@ const gris = compo.sieges.map((s) => (s.depute ? '#BDBDBD' : '#FFFFFF'));
       const l = s ? lignes.get(s[0]) : undefined;
       if (!l || !mes.length) return null;
       const c = comparer(l.s, mes);
-      return c.identiques + c.contraires > 0 ? INTENSITES[NIVEAUX.indexOf(niveau(c.part))] : null;
+      return c.votes ? INTENSITES[NIVEAUX.indexOf(niveau(c.proximite))] : null;
     };
     const voyantsAccord = () => sieges.map((_, i) => (eclairee ? accord(i) : null));
     const peindre = (couleurs: (string | null)[]) => {

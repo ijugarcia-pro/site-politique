@@ -41,12 +41,17 @@ const gris = compo.sieges.map(() => '#E7E7E7');
 
     <!-- À partir du palier 1 : qui vote comme toi. -->
     <div class="ouverte" data-place-ouverte hidden>
-      <Carte etiquette="Ton jumeau · le plus proche" variante="noire" href="/deputes/" data-place-jumeau>
+      <Carte etiquette="Ton jumeau · parmi les plus proches" variante="noire" href="/deputes/" data-place-jumeau>
         <span class="t-carte" data-nom></span>
         <span class="sous" data-sous></span>
         <span class="phrase" data-phrase></span>
       </Carte>
-      <Carte etiquette="Ton opposé · le plus éloigné" href="/deputes/" data-place-oppose hidden>
+      <details class="proches" data-place-proches hidden>
+        <summary><span data-proches-titre></span><span class="plus" aria-hidden="true">+</span></summary>
+        <p class="t-legende">Ton jumeau est tiré au sort parmi eux. Il ne change que si tes réponses changent.</p>
+        <ul data-proches-liste></ul>
+      </details>
+      <Carte etiquette="Ton opposé · parmi les plus éloignés" href="/deputes/" data-place-oppose hidden>
         <span class="t-carte" data-nom></span>
         <span class="sous gris" data-sous></span>
         <span class="phrase" data-phrase></span>
@@ -110,7 +115,8 @@ const gris = compo.sieges.map(() => '#E7E7E7');
 <script>
   import { lireJSON } from '../lib/navigateur.ts';
   import { palierAtteint, prochainPalier } from '../lib/paliers.ts';
-  import { profil, type Classe, type LigneDepute, type Matrice } from '../lib/profil.ts';
+  import { phraseAccord, profil, type Classe, type LigneDepute, type Matrice } from '../lib/profil.ts';
+  import { graine } from '../lib/tirage.ts';
   import { donnee } from '../lib/matrice-cache.ts';
   import { $, mesReps, pluriel, tranches } from '../lib/trancher.ts';
   import { salle3D } from '../salle3d/pilote.ts';
@@ -172,7 +178,7 @@ const gris = compo.sieges.map(() => '#E7E7E7');
     }
 
     const m: Matrice = await donnee('matrice.json');
-    const p = profil(m, mesReps());
+    const p = profil(m, mesReps(), graine());
     const groupe = (uid: string | null) => m.groupes.find((g) => g.u === uid);
     $('[data-place-verrou]').hidden = true;
     $('[data-place-ouverte]').hidden = false;
@@ -182,24 +188,34 @@ const gris = compo.sieges.map(() => '#E7E7E7');
     revoir.hidden = false;
     $('[data-place-revoir-texte]').textContent = `Revoir mes votes · ${n}`;
 
-    const carte = (sel: string, c: Classe<LigneDepute>, sous: string, avant: string, chiffre: number, apres: string) => {
+    const carte = (sel: string, c: Classe<LigneDepute>, sous: string, phrase: string) => {
       const el = $<HTMLAnchorElement>(sel);
       el.hidden = false;
       el.href = `/deputes/${c.ligne.u}/`;
       el.querySelector('[data-nom]')!.textContent = c.ligne.n;
       el.querySelector('[data-sous]')!.textContent = sous;
-      const b = document.createElement('strong');
-      b.textContent = String(chiffre);
-      el.querySelector('[data-phrase]')!.replaceChildren(avant, b, apres);
+      el.querySelector('[data-phrase]')!.textContent = phrase;
     };
     const nomGroupe = (c: Classe<LigneDepute>) => groupe(c.ligne.g)?.libelle ?? 'Non inscrit';
     const j = p.jumeau!;
-    carte('[data-place-jumeau]', j,
-      `${nomGroupe(j)} · tu es assis à sa place${p.egalites ? ` · et ${pluriel(p.egalites, 'autre')} à égalité` : ''}`,
-      'A voté comme toi sur ', j.identiques, ` de tes ${pluriel(p.reponses, 'vote')}.`);
+    carte('[data-place-jumeau]', j, `${nomGroupe(j)} · tu es à sa place`, `${phraseAccord(j, p.reponses)}.`);
+    // Les autres députés aussi proches : la liste entière, avec leurs comptes.
+    $('[data-place-proches]').hidden = p.proches.length < 2;
+    $('[data-proches-titre]').textContent = `${p.proches.length} députés sont aussi proches de toi`;
+    $('[data-proches-liste]').replaceChildren(...p.proches.map((c) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `/deputes/${c.ligne.u}/`;
+      a.textContent = c.ligne.n;
+      const sur = document.createElement('span');
+      sur.className = 't-legende';
+      sur.textContent = `${groupe(c.ligne.g)?.sigle ?? 'Non inscrit'} · ${c.identiques} sur ${c.votes}`;
+      li.append(a, sur);
+      return li;
+    }));
     if (p.oppose) {
       carte('[data-place-oppose]', p.oppose, nomGroupe(p.oppose),
-        'A voté autrement que toi sur ', p.oppose.contraires, ` de tes ${pluriel(p.reponses, 'vote')}.`);
+        `${pluriel(p.oppose.contraires, 'vote')} autrement que toi sur ${p.oppose.votes}.`);
     }
     const top = p.groupes.slice(0, 3);
     $('[data-place-groupes]').hidden = !top.length;
@@ -208,8 +224,8 @@ const gris = compo.sieges.map(() => '#E7E7E7');
       li.innerHTML = '<span class="rang"></span><span class="t-interface nom"></span><span class="jauge" aria-hidden="true"><span></span></span><span class="t-legende sur"></span>';
       li.querySelector('.rang')!.textContent = String(r + 1);
       li.querySelector('.nom')!.textContent = g.ligne.libelle;
-      li.querySelector<HTMLElement>('.jauge span')!.style.width = `${(100 * g.identiques) / p.reponses}%`;
-      li.querySelector('.sur')!.textContent = `${g.identiques} sur ${p.reponses}`;
+      li.querySelector<HTMLElement>('.jauge span')!.style.width = `${(100 * g.identiques) / g.votes}%`;
+      li.querySelector('.sur')!.textContent = `${g.identiques} sur ${g.votes}`;
       return li;
     }));
 
@@ -231,6 +247,19 @@ const gris = compo.sieges.map(() => '#E7E7E7');
   .entete { display: flex; flex-direction: column; gap: 6px; }
   .titre { font-size: 30px; }
   .titre:focus { outline: none; }
+  .proches[hidden] { display: none; }
+  .proches { padding: 0 16px; border-radius: 16px; background: var(--surface); }
+  .proches summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--cible);
+    cursor: pointer; list-style: none; font: 700 15px/1.3 var(--police-texte);
+  }
+  .proches summary::-webkit-details-marker { display: none; }
+  .proches .plus { font: 700 20px/1 var(--police-texte); }
+  .proches[open] .plus { transform: rotate(45deg); }
+  .proches ul { list-style: none; margin: 8px 0 12px; padding: 0; max-height: 260px; overflow-y: auto; }
+  .proches :global(li) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--cible); border-top: 1px solid var(--filet); }
+  .proches :global(li a) { color: var(--encre); font: 600 14px/1.3 var(--police-texte); }
+  .proches :global(li span) { white-space: nowrap; }
   .verrou, .ouverte { display: flex; flex-direction: column; gap: 14px; }
   .sous { font: 600 14px/1.3 var(--police-texte); color: var(--sur-encre-2); }
   .sous.gris { color: var(--texte-2); }

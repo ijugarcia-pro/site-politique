@@ -1,8 +1,8 @@
 // Accord entre les réponses du visiteur et les votes d'un député, calculé dans le navigateur,
-// avec la règle du jumeau (lib/profil.ts, décision du 22 oct. 2026) : sur tes N réponses (pour
+// avec les mêmes comptes que le jumeau (lib/profil.ts) : sur tes N réponses (pour
 // ou contre), le député a voté comme toi (identiques), autrement (contraires : vote inverse ou
-// abstention), ou n'a pas voté (absents : absent, non-votant ou hors mandat). Une absence n'est
-// pas un accord. Les motions de censure ne comptent pas (seuls les « pour » y sont publiés).
+// abstention), ou n'a pas voté (absents : absent, non-votant ou hors mandat). Une absence
+// n'est ni un accord ni un désaccord : la fiche montre les trois nombres. Les motions de censure ne comptent pas (seuls les « pour » y sont publiés).
 
 export type Reponse = 'pour' | 'contre';
 
@@ -17,8 +17,6 @@ export interface Accord {
   identiques: number;
   contraires: number;
   absents: number;
-  /** identiques / N en pourcentage arrondi, ou null sans réponse. */
-  taux: number | null;
 }
 
 export function accord(votes: VoteDepute[], reponses: Record<string, Reponse>,
@@ -34,6 +32,5 @@ export function accord(votes: VoteDepute[], reponses: Record<string, Reponse>,
     if (v === r) identiques += 1;
     else if (v === 'pour' || v === 'contre' || v === 'abstention') contraires += 1;
   }
-  return { n, identiques, contraires, absents: n - identiques - contraires,
-    taux: n ? Math.round((100 * identiques) / n) : null };
+  return { n, identiques, contraires, absents: n - identiques - contraires };
 }

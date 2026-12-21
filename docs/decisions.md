@@ -512,3 +512,11 @@
 ## 2026-11-03 · La nouvelle adresse : vote-assemblee.pages.dev
 - Décision (Julien, 3 nov.) : le site change d'adresse pour suivre son nom : https://vote-assemblee.pages.dev, nouveau projet Cloudflare Pages, gratuit. `vote` seul n'a pas été essayé : `vote-assemblee` dit ce qu'est le site.
 - Conséquence : remplace, sur l'adresse, l'entrée précédente. L'ancien projet, renommé `vote` par Julien dans Cloudflare, garde l'adresse le578esiege.pages.dev : il reste en ligne, sans redirection pour l'instant, et le pipeline ne le publie plus. La redirection est prête, non déployée (`redirection-ancienne-adresse/`, workflow du même nom, lancé à la main) ; ce projet étant lié à Git, une reconstruction pourrait l'écraser. Le navigateur des visiteurs repart de zéro à la nouvelle adresse : les réponses gardées sur l'ancienne n'y suivent pas (stockage local lié à l'adresse).
+
+## 2026-12-21 · Un député remplacé ne bloque plus le site
+
+**Constat.** Depuis le 21 novembre, le contrôle 4 (non-régression) arrêtait chaque construction : 18 scrutins du 20 novembre (n° 10081 à 10098) avaient « changé ». Aucun résultat n'avait changé. Le mandat de David Habib (PA1592) s'est terminé le 19 novembre, celui de David Duizidou-Agest (PA642905) a commencé le 20 ; l'Assemblée a corrigé l'historique après la publication des 18 scrutins. Le pipeline déduit les absents des mandats : un absent en a remplacé un autre. Vérifié : en remettant le premier à la place du second, on retrouve exactement les 18 empreintes publiées.
+
+**Décision de Julien.** Un remplacement de député est une information à prendre en compte toute seule, sans contrôle de sa part.
+
+**Règle.** L'empreinte d'un scrutin a deux parties : toutes les cases, et les seules positions publiées par l'Assemblée (sans les absents). Si le sort et la seconde partie sont identiques, avec 5 sièges d'écart au plus, seuls des absents ont changé : le build continue et le rapport le signale (`sieges_remplaces`). Tout autre écart arrête encore le build. Les références d'avant ce jour n'ont que la première partie ; elles sont complétées au premier passage réussi. Les 18 empreintes concernées ont été réarmées dans `data/controles/publies.json`.

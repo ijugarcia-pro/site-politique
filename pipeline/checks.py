@@ -8,7 +8,7 @@ Usage :
 | 1 | Partition : une case par député en exercice et par scrutin | scrutin mis de côté |
 | 2 | Totaux : décompte égal au décompte publié | scrutin mis de côté |
 | 3 | Effectifs : cohérents entre sources | build arrêté |
-| 4 | Non-régression : un résultat déjà publié ne change pas | build arrêté |
+| 4 | Non-régression : un résultat déjà publié ne change pas (siège remplacé admis) | build arrêté |
 | 5 | Schéma : les sources ont la structure attendue | build arrêté |
 | 6 | Fraîcheur : l'archive des scrutins n'est pas trop ancienne | alerte, sans arrêt |
 
@@ -48,6 +48,9 @@ SIEGES = 577
 # En dessous, l'Assemblée serait anormalement vide : signe d'une erreur de mandats.
 MINIMUM_EN_EXERCICE = 540
 FRAICHEUR_MAX = timedelta(hours=72)
+# 4. Écart du nombre de cases d'un scrutin au-delà duquel ce n'est plus un siège remplacé, mais
+# le signe d'un historique des mandats abîmé.
+SIEGES_REMPLACES_MAX = 5
 
 # 5. Chemins qui doivent exister dans chaque document des sources requises.
 SCHEMA = {
@@ -138,23 +141,46 @@ def controle_effectifs(con: duckdb.DuckDBPyConnection, raw: Path) -> dict:
 
 
 def empreintes(con: duckdb.DuckDBPyConnection, ecartes: set[str]) -> dict[str, str]:
-    """Empreinte du résultat de chaque scrutin publiable : sort et position de chaque député.
+    """Empreinte du résultat de chaque scrutin publiable : « sort|cases|toutes|exprimées ».
+
+    « toutes » porte sur la position de chaque député. « exprimées » laisse de côté les absents :
+    l'Assemblée ne les publie pas, le pipeline les déduit des mandats. Quand un député est
+    remplacé, l'historique des mandats est corrigé après coup et un absent en remplace un autre :
+    « toutes » change, « exprimées » non.
 
     XOR des MD5 des cases « député:position » : indépendant de l'ordre des lignes, et calculé en
     moins d'une seconde (une agrégation triée de chaînes prend 8 minutes sur 4,9 millions de
     cases et fait planter DuckDB). La partition garantit qu'aucune case n'est en double."""
     lignes = con.execute("""
-        SELECT s.uid, s.sort, bit_xor(md5_number(v.depute_uid || ':' || v.position)), count(*)
+        SELECT s.uid, s.sort, count(*), bit_xor(md5_number(v.depute_uid || ':' || v.position)),
+               coalesce(bit_xor(md5_number(v.depute_uid || ':' || v.position))
+                        FILTER (WHERE v.position <> 'absent'), 0)
         FROM vote v JOIN scrutin s ON s.uid = v.scrutin_uid GROUP BY ALL""").fetchall()
-    return {uid: f"{sort}|{cases}|{empreinte:032x}"[:-16]
-            for uid, sort, empreinte, cases in lignes if uid not in ecartes}
+    return {uid: f"{sort}|{cases}|{toutes:032x}"[:-16] + f"|{exprimees:032x}"[:-16]
+            for uid, sort, cases, toutes, exprimees in lignes if uid not in ecartes}
+
+
+def comparer(publiee: str, actuelle: str) -> str:
+    """« identique », « siege » (seuls des absents diffèrent : un député remplacé) ou « change ».
+
+    Une référence d'avant le 21 décembre 2026 n'a pas la partie « exprimées » : seul un résultat
+    identique peut alors être reconnu."""
+    if actuelle == publiee or actuelle.rsplit("|", 1)[0] == publiee:
+        return "identique"
+    p, a = publiee.split("|"), actuelle.split("|")
+    if (len(p) == len(a) == 4 and (p[0], p[3]) == (a[0], a[3])
+            and abs(int(p[1]) - int(a[1])) <= SIEGES_REMPLACES_MAX):
+        return "siege"
+    return "change"
 
 
 def controle_non_regression(actuelles: dict[str, str], publiees: dict[str, str],
                             derogations: dict[str, str],
                             mis_de_cote: frozenset[str] = frozenset()) -> dict:
     """Un scrutin déjà publié ne disparaît pas et son résultat ne change pas, sauf dérogation
-    écrite par Julien dans data/controles/derogations.json ({uid: raison})."""
+    écrite par Julien dans data/controles/derogations.json ({uid: raison}). Un député remplacé ne
+    change aucun résultat : le nouveau siège est pris en compte sans arrêter le build (décision de
+    Julien du 21 décembre 2026)."""
     details = []
     for uid, empreinte in sorted(publiees.items()):
         if uid in derogations:
@@ -163,9 +189,15 @@ def controle_non_regression(actuelles: dict[str, str], publiees: dict[str, str],
             details.append(f"{uid} publié, mais désormais mis de côté (partition ou totaux)")
         elif uid not in actuelles:
             details.append(f"{uid} publié mais absent du nouveau build")
-        elif actuelles[uid] != empreinte:
+        elif comparer(empreinte, actuelles[uid]) == "change":
             details.append(f"{uid} : le résultat publié a changé")
     return resultat(4, "non-régression", not details, details[:50], bloquant=True)
+
+
+def sieges_remplaces(actuelles: dict[str, str], publiees: dict[str, str]) -> list[str]:
+    """Scrutins dont seuls des absents ont changé : à titre d'information, jamais bloquant."""
+    return sorted(uid for uid, e in publiees.items()
+                  if uid in actuelles and comparer(e, actuelles[uid]) == "siege")
 
 
 # --- 5 : schéma -------------------------------------------------------------------------------
@@ -244,6 +276,7 @@ def controler(base: Path, raw: Path, etat_chemin: Path, controles: Path,
         "controles": resultats,
         "scrutins_mis_de_cote": [{"uid": e["uid"], "numero": e["numero"],
                                   "raison": " ; ".join(e["raisons"])} for e in ecarts],
+        "sieges_remplaces": sieges_remplaces(actuelles, publiees),
     }
     controles.mkdir(parents=True, exist_ok=True)
     (controles / "resultat.json").write_text(
@@ -278,6 +311,8 @@ def main() -> int:
         for d in r["details"][:10]:
             print(f"      {d}")
     print(f"Scrutins mis de côté : {len(rapport['scrutins_mis_de_cote'])}")
+    if rapport["sieges_remplaces"]:
+        print(f"Sièges remplacés, pris en compte : {len(rapport['sieges_remplaces'])} scrutins")
     alerte = texte_alerte(rapport)
     fichier = RAW / "alerte_controles.md"
     if alerte:

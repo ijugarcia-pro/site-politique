@@ -105,6 +105,33 @@ def test_non_regression_resultat_publie_modifie(env):
     assert par_numero(rapport)[4]["details"] == ["VTANR5L17V1 : le résultat publié a changé"]
 
 
+def test_non_regression_siege_remplace_sans_arreter(env):
+    controler(env)
+    con = duckdb.connect(str(env / "site.duckdb"))
+    uid, absent = con.execute("SELECT scrutin_uid, depute_uid FROM vote WHERE position = 'absent' "
+                              "AND scrutin_uid <> 'VTANR5L17V4' ORDER BY ALL LIMIT 1").fetchone()
+    con.execute("UPDATE vote SET depute_uid = 'PA999' WHERE scrutin_uid = ? "
+                "AND depute_uid = ?", [uid, absent])  # son remplaçant, absent lui aussi
+    ecartes = {"VTANR5L17V4"}
+    actuelles = checks.empreintes(con, ecartes)
+    con.close()
+    publiees = json.loads((env / "controles" / "publies.json").read_text(encoding="utf-8"))
+    assert actuelles[uid] != publiees[uid]
+    assert checks.controle_non_regression(actuelles, publiees, {})["reussi"]
+    assert checks.sieges_remplaces(actuelles, publiees) == [uid]
+
+
+def test_comparer_empreintes():
+    ref = "adopté|574|aaaa|bbbb"
+    assert checks.comparer(ref, ref) == "identique"
+    assert checks.comparer("adopté|574|aaaa", ref) == "identique"  # référence d'avant décembre
+    assert checks.comparer("adopté|574|cccc", ref) == "change"
+    assert checks.comparer(ref, "adopté|573|cccc|bbbb") == "siege"
+    assert checks.comparer(ref, "rejeté|574|cccc|bbbb") == "change"
+    assert checks.comparer(ref, "adopté|574|cccc|dddd") == "change"  # un vote exprimé a changé
+    assert checks.comparer(ref, "adopté|560|cccc|bbbb") == "change"  # trop de sièges d'un coup
+
+
 def test_non_regression_scrutin_publie_puis_mis_de_cote(env):
     controler(env)
     con = duckdb.connect(str(env / "site.duckdb"))

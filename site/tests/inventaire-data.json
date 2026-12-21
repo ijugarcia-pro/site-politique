@@ -836,6 +836,21 @@
    "script[data-tranches-seance]",
    "ul[data-res-liste]"
   ],
+  "/lois/[numero]/": [
+   "a[data-anneau]",
+   "a[data-verrou]",
+   "a[data-vue]",
+   "conteneur[data-anneau-texte]",
+   "conteneur[data-barre-normale]",
+   "conteneur[data-reperes]",
+   "conteneur[data-salle-vdef]",
+   "conteneur[data-salle3d]",
+   "conteneur[data-scene]",
+   "conteneur[data-verrou-texte]",
+   "conteneur[data-vue-salle]",
+   "script[data-hors-matrice]",
+   "script[data-tranches-seance]"
+  ],
   "/lots/": [
    "a[data-anneau]",
    "a[data-fin-second]",

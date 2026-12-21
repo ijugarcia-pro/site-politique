@@ -2,7 +2,8 @@
 // pages fixes, les dossiers par thème, chaque vote et chaque député. Les pages où l'on tranche des votes (quiz, lots,
 // séance, verdict) y figurent aussi : elles se lisent sans compte.
 import type { APIRoute } from 'astro';
-import { deputes, scrutins } from '../lib/donnees.ts';
+import { deputes, fichesDeLoi, scrutins } from '../lib/donnees.ts';
+import { lienLoi } from '../lib/fiches.ts';
 import { slugTheme, THEMES } from '../lib/themes.ts';
 
 const FIXES = ['/', '/quiz/', '/lots/', '/seance/', '/verdict/', '/salle/', '/ta-place/', '/tes-reponses/', '/parcours/', '/explorer/',
@@ -13,6 +14,7 @@ export const GET: APIRoute = ({ site }) => {
   const entrees = [
     ...FIXES.map((c) => ({ loc: url(c), lastmod: null as string | null })),
     ...THEMES.map((t) => ({ loc: url(`/dossiers/${slugTheme(t)}/`), lastmod: null })),
+    ...fichesDeLoi().map((f) => ({ loc: url(lienLoi(f)), lastmod: f.validee_le })),
     ...scrutins().map((s) => ({ loc: url(`/votes/${s.numero}/`), lastmod: s.date })),
     ...deputes().map((d) => ({ loc: url(`/deputes/${d.uid}/`), lastmod: null })),
   ];

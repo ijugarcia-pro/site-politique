@@ -1,0 +1,82 @@
+name: Fiches validées
+
+# Julien valide les fiches de loi dans son Dash ; son serveur les dépose à une adresse publique
+# (docs/fiches-de-loi.md). Toutes les 30 minutes en journée : si la liste a changé, elle est
+# contrôlée, enregistrée dans data/fiches/validees.json, et le site est reconstruit. Rien n'est
+# reçu ni exécuté : ce workflow lit un fichier JSON.
+on:
+  schedule:
+    - cron: "13,43 5-21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: fiches-validees
+  cancel-in-progress: false
+
+env:
+  SOURCE: https://vote.garcia-lab.cloud/donnees/fiches-validees.json
+  FICHIER: data/fiches/validees.json
+
+jobs:
+  fiches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Lire les fiches validées
+        id: lire
+        run: |
+          recu="$RUNNER_TEMP/recu.json"; neuf="$RUNNER_TEMP/validees.json"
+          code=$(curl -sS --max-time 30 --retry 2 --max-filesize 8000000 --proto '=https' \
+            -o "$recu" -w '%{http_code}' "$SOURCE") || code=reseau
+          if [ "$code" != 200 ]; then
+            # Le serveur redépose le fichier quelques minutes après chaque publication du site.
+            echo "::notice::Fiches non lues ($code) : nouvel essai au prochain passage."
+            exit 0
+          fi
+          jq --sort-keys --indent 1 . "$recu" > "$neuf"
+          avant=$(jq '.fiches | length' "$FICHIER" 2>/dev/null || echo 0)
+          apres=$(jq '.fiches | length' "$neuf")
+          if [ "$avant" -ge 3 ] && [ "$apres" -eq 0 ]; then
+            echo "::error::La liste passe de $avant fiches à zéro : rien n'est changé, à vérifier."
+            exit 1
+          fi
+          if cmp -s "$neuf" "$FICHIER"; then echo "Aucun changement."; exit 0; fi
+          echo "neuf=$neuf" >> "$GITHUB_OUTPUT"
+          echo "$avant fiche(s) avant, $apres maintenant."
+
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        if: steps.lire.outputs.neuf != ''
+      - name: Contrôler
+        if: steps.lire.outputs.neuf != ''
+        run: |
+          uv sync
+          uv run python -m pipeline.fiches "${{ steps.lire.outputs.neuf }}"
+
+      - name: Enregistrer et reconstruire le site
+        if: steps.lire.outputs.neuf != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for essai in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p "$(dirname "$FICHIER")"
+            cp "${{ steps.lire.outputs.neuf }}" "$FICHIER"
+            git add "$FICHIER"
+            git diff --cached --quiet && exit 0
+            git commit -m "Fiches de loi validées dans le Dash"
+            if git push origin HEAD:main; then
+              gh workflow run nuit.yml --ref main
+              exit 0
+            fi
+            echo "main a bougé pendant l'enregistrement : nouvelle tentative ($essai)."
+          done
+          exit 1

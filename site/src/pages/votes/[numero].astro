@@ -4,20 +4,22 @@
 // de lecture en vrais onglets (components/vdef/Onglets.astro, reflétés dans l'adresse) :
 // - L'essentiel : la phrase-réponse, la barre et les pastilles, toi / ton jumeau / ton député,
 //   ta réponse (« Et toi, qu'aurais-tu voté ? ») ;
-// - Comprendre : « Concrètement » si le vote a une carte validée, qui a voté quoi groupe par
+// - Comprendre : « Concrètement » si le vote a une carte validée ; si la loi a sa fiche, ce
+//   qu'elle change et un argument par camp, puis le lien vers sa page (/lois/) ; qui a voté quoi groupe par
 //   groupe, le parcours du texte ;
 // - Fouiller : l'intitulé officiel, le type, la majorité requise, les votes contre leur groupe,
 //   les sources, les 577 votes un par un et leur téléchargement (CSV fait dans le navigateur).
-// Les 3 cartes « Ce que ça change » n'apparaissent que validées (docs/vulgarisation-controles.md) :
-// aucune ne l'est encore. Un seul hémicycle par écran : « Voir le vote dans la salle » ouvre la
+// Une fiche de loi n'apparaît que validée par Julien (docs/fiches-de-loi.md). Un seul hémicycle par écran : « Voir le vote dans la salle » ouvre la
 // salle 3D aux couleurs du vote (/salle/#vote=…).
 import Base from '../../layouts/Base.astro';
 import BarreVote from '../../components/vdef/BarreVote.astro';
 import Bouton from '../../components/vdef/Bouton.astro';
 import Onglets from '../../components/vdef/Onglets.astro';
 import Pastille from '../../components/vdef/Pastille.astro';
-import { cartesParVote, dateLisible, LIBELLES, lienVote, majuscule, scrutin, scrutins,
+import Argument from '../../components/vdef/Argument.astro';
+import { cartesParVote, dateLisible, ficheDuVote, LIBELLES, lienVote, majuscule, scrutin, scrutins,
   type Position } from '../../lib/donnees.ts';
+import { espaces, extraits, lienLoi } from '../../lib/fiches.ts';
 import { slugTheme, THEMES } from '../../lib/themes.ts';
 import { avecSonGroupe, bascule, ligneGroupe, marge, nature, phraseGroupes, positionGroupe,
   verdict } from '../../lib/votes.ts';
@@ -33,6 +35,7 @@ export function getStaticPaths() {
 const { uid, plusRecent, plusAncien } = Astro.props;
 const s = scrutin(uid);
 const carte = cartesParVote().get(uid) ?? null;
+const fiche = ficheDuVote(uid);
 const officiel = majuscule(s.titre).replace(/\.$/, '');
 const censure = s.motion_censure;
 const d = s.decompte;
@@ -126,6 +129,19 @@ const description = censure
       <div class="bloc">
         <h2 class="t-section">Concrètement</h2>
         <p class="t-texte concret">{carte.concretement}</p>
+      </div>
+    )}
+    {fiche && (
+      <div class="bloc">
+        <h2 class="t-section">Ce que ça change</h2>
+        <ul class="mesures">
+          {fiche.cartes.slice(0, 3).map((c) => <li><strong>{espaces(c.titre)}</strong><span class="t-texte">{espaces(c.texte)}</span></li>)}
+        </ul>
+      </div>
+      <div class="bloc">
+        <h2 class="t-section">Ce qu’en disent les députés</h2>
+        <div class="camps">{extraits(fiche.arguments).map((a) => <Argument argument={a} />)}</div>
+        <Bouton href={lienLoi(fiche)}>Tous les arguments et les sources</Bouton>
       </div>
     )}
     <div class="bloc">
@@ -388,6 +404,11 @@ const description = censure
   .bloc { display: flex; flex-direction: column; gap: 12px; }
   .bloc > :global(.bouton) { align-self: flex-start; }
   .concret { max-width: 760px; }
+  .mesures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mesures li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: var(--surface); }
+  .mesures strong { font: 700 16px/1.3 var(--police-texte); }
+  .mesures .t-texte { font-size: 15px; }
+  .camps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .groupes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .groupes li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 230px; align-items: center; gap: 14px; }
   .sigle { font: 600 14px/1.3 var(--police-texte); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -415,6 +436,7 @@ const description = censure
   .voisins a { color: var(--encre); font: 600 15px/1 var(--police-texte); min-height: var(--cible); display: inline-flex; align-items: center; }
   @media (max-width: 900px), (max-height: 560px) {
     .voir-salle { margin-left: 0; }
+    .mesures, .camps { grid-template-columns: 1fr; }
     .groupes li { grid-template-columns: 70px minmax(0, 1fr); }
     .groupes li .t-legende { grid-column: 2; }
     .fiche div { grid-template-columns: 1fr; gap: 2px; }

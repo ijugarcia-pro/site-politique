@@ -54,6 +54,7 @@ def lancer(con, tmp_path, jour=LUNDI, jours_seance=None, auteurs=None, monkeypat
     monkeypatch.setattr(s, "deja_proposes", lambda _: set())
     monkeypatch.setattr(s, "reserve", lambda: [])
     monkeypatch.setattr(s, "cartes_des_lots", lambda: list(lots))
+    monkeypatch.setattr(s, "cartes_validees", dict)
     return s.semaine(con, jour, raw=tmp_path, semaines=tmp_path / "semaines",
                      seances=tmp_path / "seances")
 
@@ -137,7 +138,8 @@ def test_semaine_creuse_completee_d_abord_par_les_cartes_des_lots(con, tmp_path,
     lots = [(9, carte_de_lot(91)), (9, carte_de_lot(92)), (9, carte_de_lot(93)),
             (9, carte_de_lot(94)), (8, carte_de_lot(81, "Logement")), (1, carte_de_lot(11))]
     r = lancer(con, tmp_path, monkeypatch=monkeypatch, lots=lots)
-    assert [v["cle"] for v in r["votes"]] == ["PT0", "scrutin:VTANR5L17V93",
+    # Le vote annoncé n'a pas encore de carte validée : son remplaçant (lot 1) tient sa place.
+    assert [v["cle"] for v in r["votes"]] == ["scrutin:VTANR5L17V11", "scrutin:VTANR5L17V93",
                                               "scrutin:VTANR5L17V81"]
     # La carte du lot est jointe toute seule, et le vote est déjà tenu.
     assert r["votes"][1]["carte"] == carte_de_lot(93)
@@ -145,6 +147,13 @@ def test_semaine_creuse_completee_d_abord_par_les_cartes_des_lots(con, tmp_path,
     assert r["votes"][1]["statut"] == "voté"
     fige = json.loads((tmp_path / "semaines" / "2026-10-12.json").read_text("utf-8"))
     assert [v.get("lot") for v in fige["votes"]] == [None, 9, 8]
+    # Une fois sa carte validée dans le Dash, le vote annoncé prend sa place.
+    monkeypatch.setattr(s, "cartes_validees", lambda: {"PT0": carte_de_lot(1)})
+    r = s.semaine(con, LUNDI, raw=tmp_path, semaines=tmp_path / "semaines",
+                  seances=tmp_path / "seances")
+    assert [v["cle"] for v in r["votes"]] == ["PT0", "scrutin:VTANR5L17V93",
+                                              "scrutin:VTANR5L17V81"]
+    assert r["votes"][0]["statut"] == "à venir"
 
 
 def test_lots_epuises_la_seance_se_complete_par_un_vote_qui_divise(con, tmp_path, monkeypatch):
@@ -171,7 +180,12 @@ def test_une_carte_de_seance_remplace_celle_du_lot(con, tmp_path, monkeypatch):
 
 
 def test_cartes_des_lots_du_dernier_lot_au_premier():
-    lots = s.cartes_des_lots()
+    toutes = s.cartes_des_lots()
+    lots = [x for x in toutes if x[0]]
+    # Les fiches de loi validées (lot 0) d'abord, les plus récentes en tête.
+    recentes = [c["numero"] for n, c in toutes if n == 0]
+    assert toutes[:len(recentes)] == [x for x in toutes if x[0] == 0]
+    assert recentes == sorted(recentes, reverse=True)
     assert [n for n, _ in lots] == sorted((n for n, _ in lots), reverse=True)
     # Dans un lot, l'ordre du lot : le lot 9 commence par les titres de séjour.
     assert lots[0][0] == 9 and lots[0][1]["numero"] == 4754

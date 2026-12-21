@@ -1,0 +1,127 @@
+---
+// La page d'une loi (docs/fiches-de-loi.md) : tout ce qu'il y a à savoir sur le texte, sans
+// prendre parti. Dans l'ordre : l'introduction, ce que la loi change (avec l'article et ses mots),
+// tous les arguments des députés rangés par position (citation exacte, auteur, lien vers
+// l'intervention entière), ceux d'ailleurs, puis les sources et la façon dont la fiche est faite.
+// Une page par fiche validée par Julien : sans fiche, pas de page.
+import Base from '../../layouts/Base.astro';
+import Argument from '../../components/vdef/Argument.astro';
+import Bouton from '../../components/vdef/Bouton.astro';
+import Pastille from '../../components/vdef/Pastille.astro';
+import { dateLisible, fichesDeLoi, scrutin } from '../../lib/donnees.ts';
+import { espaces, lienLoi, parPosition, position } from '../../lib/fiches.ts';
+import { slugTheme } from '../../lib/themes.ts';
+import { verdict } from '../../lib/votes.ts';
+
+export function getStaticPaths() {
+  const liste = fichesDeLoi();
+  return liste.map((f, i) => ({ params: { numero: String(f.numero) },
+    props: { fiche: f, plusRecente: liste[i - 1] ?? null, plusAncienne: liste[i + 1] ?? null } }));
+}
+
+const { fiche: f, plusRecente, plusAncienne } = Astro.props;
+const s = scrutin(f.cle);
+const d = s.decompte;
+const camps = parPosition(f.arguments);
+const ailleurs = f.hors_assemblee ?? [];
+const muets = f.groupes_sans_argument ?? [];
+const SIGNALER = 'https://github.com/ijugarcia-pro/site-politique/issues';
+---
+<Base titre={f.titre} description={f.concretement} gabarit="lecture" vue="tribune" bas="galerie">
+  <a class="retour" href="/explorer/">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    La galerie
+  </a>
+  <header class="entete">
+    <div class="pastilles">
+      <Pastille href={`/dossiers/${slugTheme(f.theme)}/`} class="pastille-theme">{f.theme}</Pastille>
+      <Pastille>{dateLisible(f.date)}</Pastille>
+    </div>
+    <h1 class="t-ecran">{espaces(f.titre)}</h1>
+    <p class="t-texte intro">{espaces(f.resume)}</p>
+    <p class="t-interface">{verdict(s)} par {d.pour} voix pour et {d.contre} contre{d.abstention ? `, ${d.abstention} abstention${d.abstention > 1 ? 's' : ''}` : ''}.</p>
+    <Bouton href={`/votes/${f.numero}/`}>Voir qui a voté quoi, et donner ta réponse</Bouton>
+  </header>
+
+  <section class="bloc" aria-labelledby="titre-change">
+    <h2 id="titre-change" class="t-section">Ce que la loi change</h2>
+    <ul class="mesures">
+      {f.cartes.map((c) => (
+        <li>
+          <h3>{espaces(c.titre)}</h3>
+          <p class="t-texte">{espaces(c.texte)}</p>
+          <p class="t-legende">{c.article} : «&nbsp;{espaces(c.extrait)}&nbsp;»</p>
+        </li>
+      ))}
+    </ul>
+    {f.suite && <p class="t-texte intro"><strong>Et maintenant&nbsp;?</strong> {espaces(f.suite)}</p>}
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-arguments">
+    <h2 id="titre-arguments" class="t-section">Ce qu’en disent les députés</h2>
+    {camps.map((p) => (
+      <div class="camp">
+        <h3 class="camp-titre"><span class={`point ${p.point}`} aria-hidden="true"></span>{p.titre} · {p.arguments.length}</h3>
+        <div class="arguments">{p.arguments.map((a) => <Argument argument={a} deplie sansPosition />)}</div>
+      </div>
+    ))}
+    {muets.length > 0 && <p class="t-legende">Sans argument sur le fond dans ce débat : {muets.join(', ')}.</p>}
+  </section>
+
+  {ailleurs.length > 0 && (
+    <section class="bloc" aria-labelledby="titre-ailleurs">
+      <h2 id="titre-ailleurs" class="t-section">Ailleurs que dans l’hémicycle</h2>
+      <div class="arguments">
+        {ailleurs.map((h) => (
+          <article class="ailleurs">
+            <span class="t-etiquette tete"><span class={`point ${position(h.position).point}`} aria-hidden="true"></span>{position(h.position).court}</span>
+            <p class="resume">{espaces(h.resume)}</p>
+            <blockquote>«&nbsp;{espaces(h.citation)}&nbsp;»</blockquote>
+            <p class="t-legende">{h.auteur} · <a href={h.url} rel="noopener">{h.editeur}{h.date ? `, ${dateLisible(h.date)}` : ''}</a></p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="bloc" aria-labelledby="titre-sources">
+    <h2 id="titre-sources" class="t-section">D’où viennent ces informations</h2>
+    <p class="t-texte intro">
+      {f.texte_url && <><a href={f.texte_url}>Le texte{f.version_texte === 'commission' ? ' (version de la commission, avant les derniers amendements)' : ''}</a> · </>}
+      {f.dossier_url && <><a href={f.dossier_url}>Le dossier de l’Assemblée</a> · </>}
+      <a href={s.lien}>Le scrutin n° {f.numero}</a>
+    </p>
+    <p class="t-legende intro">Fiche rédigée avec l’aide d’une intelligence artificielle à partir du texte et des débats, puis relue et validée par l’éditeur du site le {dateLisible(f.validee_le)}. Les citations sont exactes ; « […] » marque une coupure. Une erreur&nbsp;? <a href={SIGNALER}>Signale-la</a>.</p>
+  </section>
+
+  <nav class="voisins" aria-label="Autres lois">
+    {plusRecente && <a href={lienLoi(plusRecente)}>‹ {espaces(plusRecente.titre)}</a>}
+    {plusAncienne && <a class="suivante" href={lienLoi(plusAncienne)}>{espaces(plusAncienne.titre)} ›</a>}
+  </nav>
+</Base>
+
+<style>
+  .entete { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .entete :global(.pastille-theme) { min-height: 0; padding: 7px 12px; font-size: 13px; }
+  h1 { max-width: 900px; overflow-wrap: anywhere; }
+  .intro { max-width: 760px; margin: 0; }
+  .bloc { display: flex; flex-direction: column; gap: 16px; }
+  .bloc a { color: var(--encre); }
+  .mesures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mesures li { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: var(--surface); }
+  .mesures p { margin: 0; }
+  h3 { font: 700 17px/1.3 var(--police-texte); }
+  .camp { display: flex; flex-direction: column; gap: 10px; }
+  .camp-titre { display: flex; align-items: center; gap: 10px; }
+  .arguments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ailleurs { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--filet); border-radius: 16px; }
+  .ailleurs p, .ailleurs blockquote { margin: 0; }
+  .ailleurs .resume { font: 600 16px/1.45 var(--police-texte); }
+  .ailleurs blockquote { padding-left: 14px; border-left: 3px solid var(--bord); font: 500 15px/1.5 var(--police-texte); color: var(--texte); }
+  .tete { display: inline-flex; align-items: center; gap: 8px; color: var(--encre); }
+  .voisins { display: flex; justify-content: space-between; gap: 20px; padding-top: 12px; border-top: 1px solid var(--filet); }
+  .voisins a { color: var(--encre); font: 600 15px/1.3 var(--police-texte); min-height: var(--cible); display: inline-flex; align-items: center; }
+  .suivante { margin-left: auto; text-align: right; }
+  @media (max-width: 900px) { .mesures, .arguments { grid-template-columns: 1fr; } }
+</style>

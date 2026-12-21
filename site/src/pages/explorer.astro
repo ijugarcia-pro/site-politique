@@ -1,12 +1,13 @@
 ---
 // La galerie (VDEF, captures 13 et T4 ; lot V7), à l'adresse /explorer/ : la recherche (votes et
-// députés), les 12 thèmes et leurs dossiers, les votes qui divisent, les plus serrés, puis tous
+// députés), les lois expliquées (fiches validées), les 12 thèmes et leurs dossiers, les votes qui divisent, les plus serrés, puis tous
 // les votes, filtrables (tous, solennels, tranchés par toi, pas encore tranchés). Un vote sans
 // carte n'a pas de thème : il n'est que dans « Tous les votes » (le classement de tous les votes
 // par thème est la tâche t28). Tes réponses sont lues dans le navigateur.
 import Base from '../layouts/Base.astro';
 import Bouton from '../components/vdef/Bouton.astro';
-import { cartesParVote, dateLisible, lienVote, majuscule, scrutins } from '../lib/donnees.ts';
+import { cartesParVote, dateLisible, fichesDeLoi, lienVote, majuscule, scrutins } from '../lib/donnees.ts';
+import { espaces, lienLoi } from '../lib/fiches.ts';
 import { slugTheme, THEMES } from '../lib/themes.ts';
 import { marge, normaliser, verdict } from '../lib/votes.ts';
 
@@ -38,6 +39,7 @@ const serres = unParDossier(tous
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const dateCourte = (iso: string) => `${Number(iso.slice(8, 10))} ${MOIS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 const PAR_PAGE = 20;
+const lois = fichesDeLoi();
 ---
 <Base titre="La galerie" gabarit="lecture" vue="tribune" bas="galerie"
   description="Tous les votes de l'Assemblée nationale de la 17e législature : chercher un vote ou un député, les thèmes, les votes qui divisent, les plus serrés.">
@@ -63,6 +65,17 @@ const PAR_PAGE = 20;
       <ul data-res-liste></ul>
     </div>
   </div>
+
+  {lois.length > 0 && (
+    <section class="bloc" aria-labelledby="titre-lois">
+      <div><h2 id="titre-lois" class="t-section">Les lois expliquées</h2><p class="t-legende">Ce que le texte change, et ce qu’en disent ses défenseurs et ses opposants</p></div>
+      <ul class="lois">
+        {lois.slice(0, 8).map((f) => (
+          <li><a href={lienLoi(f)}><span class="t-legende">{f.theme} · {dateLisible(f.date)}</span><span class="c-titre">{espaces(f.titre)}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section class="bloc" aria-labelledby="titre-themes">
     <h2 id="titre-themes" class="t-section">Par thème</h2>
@@ -238,6 +251,9 @@ const PAR_PAGE = 20;
   .themes a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: var(--surface); color: var(--encre); text-decoration: none; }
   .themes a:hover { box-shadow: inset 0 0 0 2px var(--encre); }
   .theme-nom { font: 700 16px/1.2 var(--police-texte); }
+  .lois { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .lois a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; border-radius: 16px; background: var(--surface); color: var(--encre); text-decoration: none; }
+  .lois a:hover { box-shadow: inset 0 0 0 2px var(--encre); }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   .courte { list-style: none; margin: 0; padding: 0; }
   .courte li { border-top: 1px solid var(--filet); }
@@ -268,6 +284,7 @@ const PAR_PAGE = 20;
   .issue { font: 800 17px/1.1 var(--police-titre); }
   @media (max-width: 1000px) {
     .themes { grid-template-columns: repeat(3, 1fr); }
+    .lois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .duo { grid-template-columns: 1fr; }
     .liste a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'texte issue' 'barre barre' 'date etat'; gap: 8px 12px; }
     .l-texte { grid-area: texte; }

@@ -13,7 +13,7 @@ import Carte from '../components/vdef/Carte.astro';
 import Feuille from '../components/vdef/Feuille.astro';
 import Palier from '../components/vdef/Palier.astro';
 import Repere from '../components/vdef/Repere.astro';
-import { cartesThemes, composition, lienVote, lotsDeVotes, lotsDuParcours, majuscule, questionSeance,
+import { cartesParVote, cartesThemes, composition, lienVote, lotsDeVotes, lotsDuParcours, majuscule, questionSeance,
   questionsQuiz, scrutins, semaine } from '../lib/donnees.ts';
 import { quandCourt } from '../lib/seances.ts';
 import { THEMES } from '../lib/themes.ts';
@@ -23,8 +23,8 @@ const tous = scrutins();
 const solennels = tous.filter((v) => v.solennel && !v.motion_censure);
 const dernier = solennels[0];
 if (!dernier) throw new Error('Aucun vote solennel exporté');
-// La question d'un vote : celle de sa carte quand elle existe (quiz, lots), sinon son titre court.
-const cartes = new Map([...questionsQuiz(), ...lotsDeVotes().flat()].map((c) => [c.uid, c]));
+// La question d'un vote : celle de sa carte quand elle existe (quiz, lots, fiche de loi), sinon son titre court.
+const cartes = cartesParVote();
 const carteDernier = cartes.get(dernier.uid);
 const titreDernier = carteDernier?.question ?? dernier.dossier ?? majuscule(dernier.titre).replace(/\.$/, '');
 const titreCourtDernier = carteDernier?.titre ?? titreDernier;

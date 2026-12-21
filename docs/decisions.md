@@ -538,3 +538,17 @@
 **Résultat (2 000 visiteurs simulés).** Après le quiz : 441 jumeaux différents, le plus fréquent à 1,5 %, les cinq premiers à 6,4 %. Après les 37 votes : 243, 2,6 % et 11,9 %. Ce sont des visiteurs inventés : aucune vraie réponse n'est connue, puisqu'aucune ne quitte le navigateur.
 
 **Conséquence.** Remplace la règle du 22 oct. 2026 (« Le jumeau se compte en votes identiques »), dont le principe « une absence n'est pas un accord » devient « une absence ne compte ni pour ni contre », et le départage de l'opposé du 2 nov. (Q3), gardé comme préférence. Les niveaux de la salle éclairée suivent la proximité. `scripts/diversite-jumeau.mjs` rejoue la mesure chaque nuit et ouvre une issue si un député dépasse 5 % ou les cinq premiers 20 %. Nouvelle clé du stockage local, `578e.tirage.v1`, annoncée sur `/confidentialite/` et effacée par `/calcul/`.
+
+## 2026-12-21 · Les fiches de loi, validées dans le Dash
+
+**Décision de Julien.** Pour chaque vote qui parle à une grande partie de la population : une fiche courte sur la page du vote, et une page par loi avec tous les arguments, chacun avec sa citation exacte et le lien vers l'intervention entière. Rédaction par une routine le lundi, validation par Julien dans son Dash. Non validé : absent du site. Des arguments venus d'ailleurs que l'Assemblée (médias, réseaux sociaux) sont possibles, écartés tant que Julien ne les a pas acceptés un par un.
+
+**Règle.** Un argument vient d'une prise de parole au compte rendu et sa citation est vérifiée mot pour mot ; le nom et le groupe viennent des données de l'Assemblée. Quatre positions : pour, contre, « ne va pas assez loin », abstention. Le trajet complet est dans docs/fiches-de-loi.md. La page dit que la fiche a été rédigée avec l'aide d'une intelligence artificielle, puis relue et validée.
+
+**Conséquence.** `pipeline/dossiers.py`, `pipeline/fiches.py`, `data/fiches/validees.json`, `.github/workflows/fiches.yml`, page `/lois/<numéro>/`. Source de plus : les comptes rendus de séance (facultative). La séance de la semaine ne montre plus jamais un vote annoncé sous son seul titre officiel tant qu'un vote déjà expliqué peut tenir sa place. Les 37 votes du parcours ne changent pas.
+
+## 2026-12-21 · L'adresse du site : vote.garcia-lab.cloud
+
+**Décision (Julien, 11 et 14 déc.)** : tous ses projets sont servis par son serveur, une démo par sous-domaine.
+
+**Conséquence.** Le serveur vient chercher le site construit par `nuit.yml` (artefact `site`) : les données de la nuit et les fiches validées partent seules, un changement de code ou de texte demande l'accord de Julien. Adresse canonique, plan du site, mentions légales et images à partager suivent. vote-assemblee.pages.dev reste publiée en parallèle jusqu'à sa décision ; les réponses d'un visiteur ne passent pas d'une adresse à l'autre (stockage local).

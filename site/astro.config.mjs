@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://vote-assemblee.pages.dev',
+  site: 'https://vote.garcia-lab.cloud',
   trailingSlash: 'always',
   build: { format: 'directory' },
 });

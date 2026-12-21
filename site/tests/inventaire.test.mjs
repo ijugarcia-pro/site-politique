@@ -23,8 +23,11 @@ test('le code garde tous ses noms data-*', () => {
 test('chaque page garde ses data-*, sur un élément du même type', () => {
   assert.ok(existsSync(dist), `pas de build dans ${dist} : lancer npm run build`);
   const pages = inventairePages(dist);
-  assert.deepEqual(Object.keys(pages), Object.keys(ref.pages), 'routes différentes');
-  for (const [r, avant] of Object.entries(ref.pages)) {
+  // Aucune fiche de loi validée (data/fiches/validees.json) : aucune page /lois/, c'est normal.
+  const attendues = Object.keys(ref.pages).filter((r) => r !== '/lois/[numero]/' || pages[r]);
+  assert.deepEqual(Object.keys(pages), attendues, 'routes différentes');
+  for (const r of attendues) {
+    const avant = ref.pages[r];
     const apres = new Set(pages[r]);
     assert.deepEqual(avant.filter((x) => !apres.has(x)), [], `${r} : data-* perdus ou déplacés`);
     const avantS = new Set(avant);

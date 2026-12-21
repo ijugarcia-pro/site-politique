@@ -1,6 +1,7 @@
 // Lecture, au build, des JSON produits par le pipeline (export/). Rien n'est inventé ici :
 // si un fichier manque, le build échoue, et rien n'est publié.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import type { ArgumentLoi, PositionArgument } from './fiches.ts';
 import type { Matrice } from './profil.ts';
 import { avancement, type Avancement } from './seances.ts';
 import { resolve } from 'node:path';
@@ -290,13 +291,51 @@ export interface Semaine {
 export const semaine = () =>
   lire<Semaine>('site/semaine.json', 'uv run python -m pipeline.semaine');
 
-/** Les votes qui ont une carte, avec son thème et sa question : quiz, lots, séances passées et
+/** Une fiche de loi validée (export/site/fiches.json, contrôlée par pipeline/fiches.py). */
+export interface FicheLoi {
+  cle: string;
+  numero: number;
+  date: string;
+  theme: string;
+  titre: string;
+  question: string;
+  concretement: string;
+  resume: string;
+  suite?: string | null;
+  version_texte?: string | null;
+  texte_url?: string | null;
+  dossier_url?: string | null;
+  cartes: { titre: string; texte: string; article: string; extrait: string }[];
+  arguments: ArgumentLoi[];
+  groupes_sans_argument?: string[];
+  hors_assemblee?: { position: PositionArgument; resume: string; citation: string; auteur: string;
+    editeur: string; date?: string | null; url: string }[];
+  validee_le: string;
+}
+
+let fiches: FicheLoi[] | null = null;
+
+/** Les fiches de loi validées par Julien dans le Dash (pipeline/fiches.py), la plus récente
+ *  d'abord, si leur vote a sa page. Aucune fiche : le site s'affiche sans elles. */
+export function fichesDeLoi(): FicheLoi[] {
+  if (!existsSync(resolve(EXPORT, 'site/fiches.json'))) return [];
+  fiches ??= lire<FicheLoi[]>('site/fiches.json', EXPORT_SITE)
+    .filter((f) => existsSync(resolve(EXPORT, `site/scrutins/${f.cle}.json`)))
+    .sort((a, b) => b.numero - a.numero);
+  return fiches;
+}
+
+export const ficheDuVote = (uid: string): FicheLoi | null =>
+  fichesDeLoi().find((f) => f.cle === uid) ?? null;
+
+/** Les votes qui ont une carte, avec son thème et sa question : fiches de loi, quiz, lots, séances passées et
  *  séance en cours (VDEF, dossiers par thème, tes réponses). Seuls ces votes ont un thème ;
  *  lib/paliers.ts ne garde que les 12 thèmes de la liste fermée. */
 export interface CarteDeVote { uid: string; theme: string; question: string; concretement: string }
 
 export function cartesQuestions(): CarteDeVote[] {
-  const sortie: CarteDeVote[] = [...questionsQuiz(), ...lotsDeVotes().flat()]
+  const lois = fichesDeLoi().map((f) => ({ ...f, uid: f.cle }));
+  const sortie: CarteDeVote[] = [...lois, ...questionsQuiz(), ...lotsDeVotes().flat()]
     .map((c) => ({ uid: c.uid, theme: c.theme, question: c.question, concretement: c.concretement }));
   const sem = semaine();
   for (const v of sem.votes) {
@@ -318,7 +357,7 @@ export function cartesQuestions(): CarteDeVote[] {
   return sortie;
 }
 
-/** La carte de chaque vote qui en a une (la première trouvée : quiz, lots, puis séances). */
+/** La carte de chaque vote qui en a une (la première trouvée : fiches de loi, quiz, lots, puis séances). */
 export function cartesParVote(): Map<string, CarteDeVote> {
   const m = new Map<string, CarteDeVote>();
   for (const c of cartesQuestions()) if (!m.has(c.uid)) m.set(c.uid, c);

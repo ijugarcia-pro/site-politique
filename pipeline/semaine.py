@@ -18,9 +18,13 @@ les vacances parlementaires, il n'y a pas de séance et la série est gelée.
 La sélection est figée au premier passage de la semaine (`data/semaines/{lundi}.json`, commité
 par le pipeline) : un vote ajouté à l'agenda en cours de semaine n'entre pas dans la séance, un
 vote retiré y reste marqué « retiré », un vote déplacé dans la semaine suit sa nouvelle date.
-Les cartes (thème, titre, question, « Concrètement ») viennent de la session hebdomadaire de
-Julien (`data/seances/{lundi}.json`, t27) ; un vote pris dans les lots garde la carte de son
-lot ; sans carte, la séance montre l'objet officiel.
+Elle garde aussi, pour chaque vote annoncé, un remplaçant qui a déjà sa carte : tant que Julien
+n'a pas validé la carte du vote annoncé, c'est le remplaçant qui s'affiche (rien n'apparaît sur
+le site sans sa validation).
+Les cartes (thème, titre, question, « Concrètement ») viennent des fiches validées dans le Dash
+(`data/fiches/validees.json`, pipeline/fiches.py) ou de `data/seances/{lundi}.json` (t27) ; un
+vote pris dans les lots garde la carte de son lot. Les fiches de loi récentes complètent une
+semaine creuse avant les lots.
 
 Usage :
     uv run python -m pipeline.semaine [--jour AAAA-MM-JJ]
@@ -39,6 +43,7 @@ from pathlib import Path
 
 import duckdb
 
+from pipeline import fiches
 from pipeline.an import champ, documents, liste
 from pipeline.normalize import ETATS_ECARTES, archive
 
@@ -211,14 +216,17 @@ def passes_qui_divisent(con: duckdb.DuckDBPyConnection, exclus: set[str], n: int
 
 
 def cartes_des_lots(racine: Path = RACINE) -> list[tuple[int, dict]]:
-    """Les cartes validées des lots (`data/lots.json`), chacune avec le numéro de son lot, du
-    dernier lot au premier : les lots facultatifs d'abord, ceux auxquels le moins de visiteurs
-    ont déjà répondu ; dans un lot, l'ordre du lot."""
+    """Les cartes validées où puiser, chacune avec le numéro de son lot : d'abord celles des
+    fiches de loi (lot 0), les votes les plus récents ; puis celles de `data/lots.json`, du
+    dernier lot au premier (les lots facultatifs d'abord, ceux auxquels le moins de visiteurs
+    ont déjà répondu) ; dans un lot, l'ordre du lot."""
+    recentes = [(0, fiches.carte(f)) for f in
+                sorted(fiches.lois(racine), key=lambda f: -f["numero"])]
     chemin = racine / "data" / "lots.json"
     if not chemin.exists():
-        return []
+        return recentes
     lots = json.loads(chemin.read_text("utf-8"))
-    return [(lot["lot"], c) for lot in reversed(lots) for c in lot["cartes"]]
+    return recentes + [(lot["lot"], c) for lot in reversed(lots) for c in lot["cartes"]]
 
 
 def votes_des_lots(con: duckdb.DuckDBPyConnection, lots: list[tuple[int, dict]],
@@ -278,6 +286,11 @@ def cartes_seance(seances: Path, lundi: date) -> dict[str, dict]:
     return json.loads(chemin.read_text("utf-8"))["cartes"] if chemin.exists() else {}
 
 
+def cartes_validees() -> dict[str, dict]:
+    """Les cartes des fiches validées dans le Dash, par clé de vote."""
+    return fiches.cartes_seance(RACINE)
+
+
 def themes_recents(seances: Path, lundi: date) -> dict[str, int]:
     compte: dict[str, int] = {}
     for k in range(1, SEMAINES_THEMES + 1):
@@ -312,7 +325,12 @@ def selectionner(con: duckdb.DuckDBPyConnection, lundi: date, jours_seance: set[
                                  VOTES - len(votes), reserve())
     for v in votes:
         v.pop("theme", None)
-    return {"lundi": lundi.isoformat(), "vacances": False, "votes": votes}
+    remplacants = votes_des_lots(
+        con, list(lots), en_seance | {v["scrutin_uid"] for v in votes if v.get("scrutin_uid")},
+        {v["dossier_uid"] for v in votes if v["dossier_uid"]},
+        sum(v["type"] == "annonce" for v in votes))
+    return {"lundi": lundi.isoformat(), "vacances": False, "votes": votes,
+            "remplacants": remplacants}
 
 
 def mettre_a_jour(selection: dict, con: duckdb.DuckDBPyConnection) -> dict:
@@ -349,7 +367,13 @@ def scrutin_du_vote(con: duckdb.DuckDBPyConnection, v: dict) -> tuple[str, int] 
 def exporter(selection: dict, con: duckdb.DuckDBPyConnection, cartes: dict[str, dict]) -> dict:
     """Ce que lit le site : chaque vote avec sa carte (ou rien), son statut et son scrutin."""
     votes = []
+    remplacants = iter(selection.get("remplacants", []))
     for v in selection["votes"]:
+        # Chaque vote annoncé a son remplaçant, toujours le même : il s'efface dès que la carte
+        # du vote annoncé est validée.
+        remplacant = next(remplacants, None) if v["type"] == "annonce" else None
+        if remplacant and v["cle"] not in cartes and remplacant["cle"] in cartes:
+            v = remplacant
         tranche = scrutin_du_vote(con, v)
         statut = "retiré" if v.get("retire") else "voté" if tranche else "à venir"
         votes.append({**{k: v.get(k) for k in ("cle", "type", "date", "debut", "objet", "nature",
@@ -366,7 +390,8 @@ def semaine(con: duckdb.DuckDBPyConnection, jour: date, raw: Path = RAW,
     chemin = semaines / f"{lundi.isoformat()}.json"
     lots = cartes_des_lots()
     # Un vote pris dans les lots garde la carte de son lot ; une carte de la séance la remplace.
-    cartes = {**{f"scrutin:{c['uid']}": c for _, c in lots}, **cartes_seance(seances, lundi)}
+    cartes = {**{f"scrutin:{c['uid']}": c for _, c in lots}, **cartes_validees(),
+              **cartes_seance(seances, lundi)}
     if chemin.exists():
         selection = mettre_a_jour(json.loads(chemin.read_text("utf-8")), con)
     else:

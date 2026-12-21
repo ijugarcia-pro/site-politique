@@ -117,13 +117,16 @@ def lire_lots(chemin: Path) -> list[list[Carte]]:
 
 
 def scrutins_avec_carte(racine: Path) -> set[str]:
-    """Les scrutins qui ont une carte de vote versionnée : ceux du quiz (`data/quiz.json`) et
-    des lots (`data/lots.json`). Le site leur doit une page et une colonne dans la matrice."""
+    """Les scrutins qui ont une carte de vote versionnée : ceux du quiz (`data/quiz.json`), des
+    lots (`data/lots.json`) et des fiches de loi validées (`data/fiches/validees.json`). Le site
+    leur doit une page et une colonne dans la matrice."""
+    from pipeline import fiches  # ici : fiches lit les thèmes de ce module
+
     uids = {q["uid"] for q in json.loads((racine / "data" / "quiz.json").read_text("utf-8"))}
     lots = racine / "data" / "lots.json"
     if lots.exists():
         uids |= {c["uid"] for lot in json.loads(lots.read_text("utf-8")) for c in lot["cartes"]}
-    return uids
+    return uids | {f["cle"] for f in fiches.lois(racine)}
 
 
 def lots_du_parcours(chemin: Path) -> int:

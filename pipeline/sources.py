@@ -67,6 +67,14 @@ SOURCES = [
         "requise": False,
     },
     {
+        "id": "comptes_rendus",
+        "producteur": "Assemblée nationale",
+        "nom": "Comptes rendus de la séance publique",
+        "url": AN + "vp/syceronbrut/syseron.xml.zip",
+        "licence": "Licence ouverte",
+        "requise": False,
+    },
+    {
         "id": "codes_postaux",
         "producteur": "La Poste (via data.gouv.fr)",
         "nom": "Base officielle des codes postaux",

@@ -54,11 +54,11 @@ const TYPES = new Set(['a', 'button', 'input', 'select', 'textarea', 'form', 'la
   'meter', 'progress', 'abbr', 'time']);
 const typeDe = (balise) => (TYPES.has(balise) ? balise : 'conteneur');
 
-/** La route d'une page construite : les pages d'un vote et d'un député sont regroupées. */
+/** La route d'une page construite : les pages d'un vote, d'une loi et d'un député sont regroupées. */
 export function route(cheminRelatif) {
   const segs = cheminRelatif.split(sep).join('/').replace(/(^|\/)index\.html$/, '$1')
     .replace(/\.html$/, '/').split('/');
-  return '/' + segs.map((s, i) => (segs[i - 1] === 'votes' && /^\d+$/.test(s) ? '[numero]'
+  return '/' + segs.map((s, i) => (['votes', 'lois'].includes(segs[i - 1]) && /^\d+$/.test(s) ? '[numero]'
     : segs[i - 1] === 'deputes' && /^PA\d+$/.test(s) ? '[uid]' : s)).join('/');
 }
 

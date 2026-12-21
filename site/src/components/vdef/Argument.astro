@@ -1,0 +1,41 @@
+---
+// Un argument d'une fiche de loi (docs/fiches-de-loi.md) : la position, l'argument en une phrase,
+// la citation exacte repliée, qui l'a dit et le lien vers son intervention entière. Le site
+// rapporte, il ne prend pas parti : même forme pour toutes les positions.
+import { composition, dateLisible, deputes } from '../../lib/donnees.ts';
+import { espaces, position, type ArgumentLoi } from '../../lib/fiches.ts';
+
+interface Props {
+  argument: ArgumentLoi;
+  /** Citation visible d'emblée (page de la loi) ou à déplier (page du vote). */
+  deplie?: boolean;
+  /** Sans la position, quand le titre de la section la donne déjà. */
+  sansPosition?: boolean;
+}
+const { argument: a, deplie = false, sansPosition = false } = Astro.props;
+const p = position(a.position);
+const groupe = composition().groupes.find((g) => g.sigle === a.sigle)?.libelle;
+const aSaPage = deputes().some((d) => d.uid === a.depute);
+---
+<article class="argument">
+  {!sansPosition && <span class="t-etiquette tete"><span class={`point ${p.point}`} aria-hidden="true"></span>{p.court}</span>}
+  <p class="resume">{espaces(a.resume)}</p>
+  {deplie
+    ? <blockquote class="citation">«&nbsp;{espaces(a.citation)}&nbsp;»</blockquote>
+    : <details><summary>Ses mots exacts</summary><blockquote class="citation">«&nbsp;{espaces(a.citation)}&nbsp;»</blockquote></details>}
+  <p class="t-legende source">
+    {aSaPage ? <a href={`/deputes/${a.depute}/`}>{a.nom}</a> : a.nom}, {groupe ? <abbr title={groupe}>{a.sigle}</abbr> : a.sigle} · <a href={a.url}>son intervention du {dateLisible(a.date)}</a>
+  </p>
+</article>
+
+<style>
+  .argument { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--filet); border-radius: 16px; }
+  .tete { display: inline-flex; align-items: center; gap: 8px; color: var(--encre); }
+  .resume { margin: 0; font: 600 16px/1.45 var(--police-texte); color: var(--encre); }
+  .citation { margin: 0; padding-left: 14px; border-left: 3px solid var(--bord); font: 500 15px/1.5 var(--police-texte); color: var(--texte); }
+  details .citation { margin-top: 8px; }
+  summary { min-height: var(--cible); display: flex; align-items: center; font: 600 14px/1 var(--police-texte); text-decoration: underline; cursor: pointer; }
+  .source { margin: auto 0 0; }
+  .source a { color: var(--encre); }
+  .source abbr { text-decoration: none; }
+</style>

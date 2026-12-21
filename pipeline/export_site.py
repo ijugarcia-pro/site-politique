@@ -38,7 +38,7 @@ from pathlib import Path
 
 import duckdb
 
-from pipeline import cartes, export_deputes
+from pipeline import cartes, export_deputes, fiches
 
 RACINE = Path(__file__).resolve().parent.parent
 BASE = RACINE / "data" / "site.duckdb"
@@ -335,6 +335,7 @@ def main() -> int:
         exclus = {s["uid"] for s in
                   json.loads(resultat.read_text(encoding="utf-8"))["scrutins_mis_de_cote"]}
     donnees = exporter(BASE, EXPORT, date.today(), exclus, cartes.scrutins_avec_carte(RACINE))
+    print(f"{fiches.exporter(EXPORT)} fiche(s) de loi validée(s).")
     compo = donnees["composition"]
     occupes = sum(not s.get("vacant") for s in compo["sieges"])
     print(f"Composition : {occupes} députés, {SIEGES - occupes} siège(s) vacant(s), "

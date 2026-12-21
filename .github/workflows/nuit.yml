@@ -38,12 +38,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
       - run: uv sync
 
       - name: Reprendre les sources de la nuit précédente
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: data/raw
           key: sources-${{ github.run_id }}
@@ -82,15 +82,22 @@ jobs:
         if: steps.controles.outcome == 'success'
         run: uv run python -m pipeline.semaine
 
+      # Texte voté, exposé des motifs et débats des votes à expliquer, lus chaque lundi par la
+      # rédaction des fiches de loi (docs/fiches-de-loi.md). Un échec ne bloque pas le site.
+      - name: Dossiers des votes à expliquer
+        if: steps.controles.outcome == 'success'
+        continue-on-error: true
+        run: uv run python -m pipeline.dossiers
+
       - name: Garder l'export du build
         if: steps.controles.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: export-${{ github.run_id }}
           path: export/
           retention-days: 14
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.controles.outcome == 'success'
         with:
           node-version: 24
@@ -114,6 +121,17 @@ jobs:
         working-directory: site
         run: node scripts/diversite-jumeau.mjs --alerte=../data/raw/alerte_diversite.md
 
+      # Le site construit, pour https://vote.garcia-lab.cloud : le serveur de Julien vient le
+      # chercher (toutes les 5 minutes), GitHub n'a aucun accès au serveur.
+      - name: Garder le site construit
+        if: steps.site.outcome == 'success' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: site/dist/
+          include-hidden-files: true
+          retention-days: 14
+
       - name: Déploiement sur Cloudflare Pages
         if: steps.site.outcome == 'success' && github.ref == 'refs/heads/main'
         env:
@@ -130,14 +148,14 @@ jobs:
 
       - name: Garder les sources pour la nuit suivante
         if: always() && steps.ingestion.outputs.telecharge == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: data/raw
           key: sources-${{ github.run_id }}
 
       - name: Archiver les nouvelles versions (30 jours)
         if: always() && steps.ingestion.outputs.changement == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sources-${{ github.run_id }}
           path: ${{ steps.ingestion.outputs.fichiers }}

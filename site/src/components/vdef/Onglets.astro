@@ -56,6 +56,19 @@ const actif = Astro.props.actif ?? onglets[0].id;
       const o = (ev.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
       if (o) ouvrir(o.dataset.onglet!, false, true);
     });
+    // Un lien de la page vers un onglet (« #comprendre ») : la navigation d'Astro (ClientRouter)
+    // change l'adresse sans émettre « hashchange », donc l'onglet s'ouvre ici.
+    for (const id of ids) {
+      for (const lien of document.querySelectorAll<HTMLAnchorElement>(`a[href="#${id}"]`)) {
+        lien.addEventListener('click', (ev) => {
+          if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+          ev.preventDefault();
+          ouvrir(id, false, true);
+          onglets[ids.indexOf(id)].focus({ preventScroll: true });
+          liste.scrollIntoView({ block: 'start' });
+        });
+      }
+    }
     liste.addEventListener('keydown', (ev) => {
       const k = onglets.indexOf(document.activeElement as HTMLButtonElement);
       if (k < 0) return;
@@ -72,6 +85,7 @@ const actif = Astro.props.actif ?? onglets[0].id;
   .onglets {
     align-self: flex-start; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
     background: var(--surface); border-radius: var(--pilule);
+    scroll-margin-top: 16px;
   }
   [role='tab'] {
     min-height: 46px; padding: 0 20px; border: 0; border-radius: var(--pilule); cursor: pointer;

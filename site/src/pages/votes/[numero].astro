@@ -4,6 +4,7 @@
 // de lecture en vrais onglets (components/vdef/Onglets.astro, reflétés dans l'adresse) :
 // - L'essentiel : la phrase-réponse, la barre et les pastilles, toi / ton jumeau / ton député,
 //   ta réponse (« Et toi, qu'aurais-tu voté ? ») ;
+// - le bouton « Comprendre ce que ça change » mène à la page de la loi (/lois/) si elle a sa fiche ;
 // - Comprendre : « Concrètement » si le vote a une carte validée ; si la loi a sa fiche, ce
 //   qu'elle change et un argument par camp, puis le lien vers sa page (/lois/) ; qui a voté quoi groupe par
 //   groupe, le parcours du texte ;
@@ -119,12 +120,17 @@ const description = censure
       </div>
     )}
     <div class="actions">
-      <Bouton href="#comprendre" data-vers-comprendre>Comprendre ce que ça change</Bouton>
+      {fiche
+        ? <Bouton href={lienLoi(fiche)}>Comprendre ce que ça change</Bouton>
+        : <Bouton href="#comprendre">Voir qui a voté quoi</Bouton>}
       {!censure && <Bouton variante="contour" data-changer hidden>Changer ma réponse</Bouton>}
     </div>
   </section>
 
   <section id="panneau-comprendre" role="tabpanel" aria-labelledby="onglet-comprendre" class="panneau" hidden>
+    {!fiche && !censure && (
+      <p class="t-legende">Ce vote n’a pas encore d’explication rédigée. En attendant, le texte officiel et le dossier de l’Assemblée sont dans « Fouiller ».</p>
+    )}
     {carte?.concretement && (
       <div class="bloc">
         <h2 class="t-section">Concrètement</h2>

@@ -2866,7 +2866,7 @@
     }
    ],
    "cle": "VTANR5L17V8431",
-   "concretement": "Le texte voté interdisait les réseaux sociaux avant quinze ans, mesure écartée ensuite par le Conseil constitutionnel. Il étend aux lycées l’interdiction du téléphone portable et ajoute la promotion de moyens de se donner la mort aux contenus que les sites doivent combattre.",
+   "concretement": "Le texte interdit les réseaux sociaux avant quinze ans, étend aux lycées l’interdiction du téléphone portable et ajoute la promotion de moyens de se donner la mort aux contenus que les sites doivent combattre.",
    "date": "2026-07-21",
    "dossier_url": "https://www.assemblee-nationale.fr/dyn/17/dossiers/proteger_mineurs_reseaux_sociaux_17e",
    "groupes_sans_argument": [],
@@ -2881,7 +2881,7 @@
    "titre": "Réseaux sociaux avant 15 ans, portable au lycée",
    "type_texte": "loi",
    "uid": "VTANR5L17V8431",
-   "validee_le": "2026-12-22",
+   "validee_le": "2026-12-23",
    "version_texte": "adopté"
   },
   {
@@ -12453,7 +12453,7 @@
     }
    ],
    "cle": "VTANR5L17V2957",
-   "concretement": "L’Assemblée a voté pour permettre par décret, à titre exceptionnel, des produits néonicotinoïdes interdits. Le Conseil constitutionnel a ensuite écarté cette mesure. La loi modifie d’autres règles, notamment sur l’eau et les élevages.",
+   "concretement": "Le texte permet par décret, à titre exceptionnel, des produits néonicotinoïdes interdits. Il modifie aussi d’autres règles, notamment sur l’eau, les élevages et la vente de pesticides.",
    "date": "2025-07-08",
    "dossier_url": "https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N50819",
    "groupes_sans_argument": [],
@@ -12468,7 +12468,7 @@
    "titre": "Pesticides, eau, élevage : des règles agricoles assouplies",
    "type_texte": "loi",
    "uid": "VTANR5L17V2957",
-   "validee_le": "2026-12-22",
+   "validee_le": "2026-12-23",
    "version_texte": "adopté"
   },
   {
@@ -12660,7 +12660,7 @@
     }
    ],
    "cle": "VTANR5L17V2958",
-   "concretement": "L’Assemblée a voté pour permettre de retenir jusqu’à deux cent dix jours certains étrangers avant leur expulsion. Le Conseil constitutionnel a ensuite écarté cette mesure : elle n’est pas dans la loi.",
+   "concretement": "Le texte étend à d’autres étrangers, condamnés pour des faits listés ou jugés très menaçants, la rétention de deux cent dix jours avant expulsion, aujourd’hui liée au terrorisme. Il permet aussi de prendre des empreintes sans accord, sous conditions.",
    "date": "2025-07-08",
    "dossier_url": "https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N51429",
    "groupes_sans_argument": [],
@@ -12675,7 +12675,7 @@
    "titre": "La rétention des étrangers condamnés allongée",
    "type_texte": "loi",
    "uid": "VTANR5L17V2958",
-   "validee_le": "2026-12-22",
+   "validee_le": "2026-12-23",
    "version_texte": "adopté"
   },
   {
@@ -14046,7 +14046,7 @@
     }
    ],
    "cle": "VTANR5L17V1624",
-   "concretement": "La loi punit de trois ans de prison des parents dont le manquement a conduit leur enfant à un crime ou à plusieurs délits. Le jugement en comparution immédiate et la limite à l’atténuation des peines, aussi votés, ont été écartés par le Conseil constitutionnel.",
+   "concretement": "Le texte punit de trois ans de prison des parents dont le manquement a conduit leur enfant à un crime ou à plusieurs délits. Dès 16 ans, il permet un jugement en comparution immédiate et limite l’atténuation des peines en cas de récidive.",
    "date": "2025-05-13",
    "dossier_url": "https://www.assemblee-nationale.fr/dyn/17/dossiers/restaurer_autorite_justice_mineurs_delinquants_et_parents",
    "groupes_sans_argument": [
@@ -14063,7 +14063,7 @@
    "titre": "La justice des mineurs délinquants durcie",
    "type_texte": "loi",
    "uid": "VTANR5L17V1624",
-   "validee_le": "2026-12-22",
+   "validee_le": "2026-12-23",
    "version_texte": "adopté"
   },
   {

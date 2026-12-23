@@ -255,3 +255,8 @@ def test_sigle_affiche_celui_du_site_de_l_assemblee():
     udr = {"libelleAbrege": "UDR", "libelleAbrev": "UDDPLR"}
     ancien = {"libelleAbrev": "AD"}  # sans abréviation affichée : le code court
     assert [normalize.sigle_affiche(o) for o in (lfi, udr, ancien)] == ["LFI", "UDR", "AD"]
+
+
+def test_la_liste_des_fiches_du_dash_ne_bloque_pas_la_normalisation(tmp_path):
+    (tmp_path / "validees.json").write_text('{"version": 1, "fiches": []}', encoding="utf-8")
+    assert normalize.lire_contenus(tmp_path) == []

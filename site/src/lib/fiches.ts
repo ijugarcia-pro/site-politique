@@ -35,6 +35,50 @@ export function extraits<T extends { position: PositionArgument }>(liste: T[]): 
     .filter((a) => a !== undefined);
 }
 
+export type TypeTexte = 'loi' | 'resolution' | 'amendement';
+
+/** Comment la page présente chaque sorte de vote. Ces phrases ne viennent jamais du rédacteur. */
+export function presentation(type: TypeTexte | null | undefined, adopte: boolean): { change: string; precision: string | null } {
+  if (type === 'resolution') {
+    return { change: 'Ce que la résolution demande', precision: 'Une résolution exprime l’avis de l’Assemblée. Ce n’est pas une loi : elle n’oblige pas le gouvernement à agir.' };
+  }
+  if (type === 'amendement') {
+    return { change: adopte ? 'Ce que l’amendement change' : 'Ce que l’amendement aurait changé', precision: 'Un amendement modifie un point d’un texte en discussion. Ce vote porte sur ce seul point, pas sur le texte entier.' };
+  }
+  return { change: adopte ? 'Ce que la loi change' : 'Ce que la loi aurait changé', precision: null };
+}
+
+/** Ce que le texte est devenu après le vote, d'après le dossier officiel de l'Assemblée. */
+export interface Devenir {
+  conseil: { date: string; conclusion: string | null; partielle: boolean; reserve: boolean; lien: string | null } | null;
+  loi: { date: string; numero: string | null; lien: string | null } | null;
+  relu: boolean;
+}
+
+/** Les phrases qui disent la suite du texte, avec leur source. Une loi votée peut être changée ou
+ *  en partie écartée ensuite : sans ces phrases, la page ferait croire que tout s'applique. */
+export function suites(d: Devenir | null | undefined, dateLisible: (iso: string) => string): { texte: string; lien: string | null; source: string }[] {
+  if (!d) return [];
+  const sortie = [];
+  if (d.conseil) {
+    const jugement = d.conseil.partielle
+      ? (d.loi ? 'a écarté une partie du texte, contraire à la Constitution' : 'a écarté tout ou partie du texte, contraire à la Constitution')
+      : `a jugé le texte conforme à la Constitution${d.conseil.reserve ? ', en précisant comment l’appliquer' : ''}`;
+    sortie.push({ texte: `Le ${dateLisible(d.conseil.date)}, le Conseil constitutionnel ${jugement}.`, lien: d.conseil.lien, source: 'Lire la décision' });
+  }
+  if (d.loi) {
+    sortie.push({ texte: `Le texte est devenu la loi${d.loi.numero ? ` n° ${d.loi.numero}` : ''} du ${dateLisible(d.loi.date)}.${d.relu ? ' Il a encore été débattu après ce vote : la version finale peut être différente.' : ''}`,
+      lien: d.loi.lien, source: 'Lire la loi' });
+  }
+  return sortie;
+}
+
+/** Ce qui se voit d'emblée et ce qui se déplie. Même nombre pour chaque camp : aucun n'est mieux
+ *  montré que l'autre. Un seul élément restant ne se cache pas. */
+export function coupe<T>(liste: T[], visibles = 3): { vus: T[]; reste: T[] } {
+  return liste.length <= visibles + 1 ? { vus: liste, reste: [] } : { vus: liste.slice(0, visibles), reste: liste.slice(visibles) };
+}
+
 export const lienLoi = (f: { numero: number }) => `/lois/${f.numero}/`;
 
 /** Les espaces insécables du français : jamais un signe seul en début de ligne. */

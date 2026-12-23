@@ -34,10 +34,12 @@ def ecrire(racine, *liste):
 
 def test_fiche_correcte():
     assert fiches.controler(fiche()) == []
+    assert fiches.controler(fiche(type_texte="amendement")) == []
 
 
 @pytest.mark.parametrize("modif", [
-    {"theme": "Football"}, {"question": "Oui ?"}, {"numero": 1}, {"cle": "../../etc/passwd"},
+    {"theme": "Football"}, {"type_texte": "motion"}, {"question": "Oui ?"}, {"numero": 1},
+    {"cle": "../../etc/passwd"},
     {"date": "hier"}, {"cartes": []}, {"arguments": [argument()]}, {"nature": "autre"},
     {"arguments": [argument(), argument(url="javascript:alert(1)")]},
     {"arguments": [argument(), argument(url="https://ailleurs.example/x")]},

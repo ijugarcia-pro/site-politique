@@ -234,6 +234,10 @@ def lire_dossiers(chemin: Path) -> dict[str, list[dict]]:
                 "texte_associe": val(acte.get("texteAssocie")),
                 "texte_adopte": val(acte.get("texteAdopte")),
                 "scrutins": " ".join(liste(champ(acte, "voteRefs", "voteRef"))) or None,
+                # Ce que le texte est devenu : décision du Conseil constitutionnel, numéro de loi.
+                "conclusion": champ(acte, "statutConclusion", "libelle"),
+                "numero": val(acte.get("codeLoi")) or val(acte.get("numDecision")),
+                "lien": val(acte.get("urlConclusion")) or champ(acte, "infoJO", "urlLegifrance"),
             })
     return {"dossier": dossiers, "etape": etapes}
 
@@ -262,9 +266,14 @@ def lire_votes_prevus(chemin: Path) -> list[dict]:
 
 
 def lire_contenus(dossier: Path) -> list[dict]:
-    """Fiches validées pendant la session hebdomadaire (data/fiches/*.json, à partir de t27)."""
+    """Fiches validées pendant la session hebdomadaire (data/fiches/*.json, à partir de t27).
+
+    `validees.json` est la liste venue du Dash (pipeline/fiches.py) : elle n'est pas lue ici.
+    """
     contenus = []
     for chemin in sorted(dossier.glob("*.json")) if dossier.exists() else []:
+        if chemin.name == "validees.json":
+            continue
         fiche = json.loads(chemin.read_text(encoding="utf-8"))
         contenus.append({"dossier_uid": fiche["dossier_uid"], "texte_uid": fiche["texte_uid"],
                          "empreinte_texte": fiche["empreinte_texte"],
@@ -306,7 +315,8 @@ SCHEMAS = {
     "etape": {"uid": "VARCHAR", "dossier_uid": "VARCHAR", "parent_uid": "VARCHAR",
               "ordre": "INTEGER", "code": "VARCHAR", "libelle": "VARCHAR", "date": "DATE",
               "organe_uid": "VARCHAR", "texte_associe": "VARCHAR", "texte_adopte": "VARCHAR",
-              "scrutins": "VARCHAR"},
+              "scrutins": "VARCHAR", "conclusion": "VARCHAR", "numero": "VARCHAR",
+              "lien": "VARCHAR"},
     "vote_prevu": {"reunion_uid": "VARCHAR", "point_uid": "VARCHAR", "debut": "TIMESTAMPTZ",
                    "date": "DATE", "objet": "VARCHAR", "dossier_uid": "VARCHAR",
                    "etat": "VARCHAR"},

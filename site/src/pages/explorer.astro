@@ -68,12 +68,22 @@ const lois = fichesDeLoi();
 
   {lois.length > 0 && (
     <section class="bloc" aria-labelledby="titre-lois">
-      <div><h2 id="titre-lois" class="t-section">Les lois expliquées</h2><p class="t-legende">Ce que le texte change, et ce qu’en disent ses défenseurs et ses opposants</p></div>
+      <div><h2 id="titre-lois" class="t-section">Les votes expliqués</h2><p class="t-legende">Ce que le texte change, et ce qu’en disent ses défenseurs et ses opposants</p></div>
       <ul class="lois">
         {lois.slice(0, 8).map((f) => (
           <li><a href={lienLoi(f)}><span class="t-legende">{f.theme} · {dateLisible(f.date)}</span><span class="c-titre">{espaces(f.titre)}</span></a></li>
         ))}
       </ul>
+      {lois.length > 8 && (
+        <details class="autres-lois">
+          <summary>Voir les {lois.length} votes expliqués</summary>
+          <ul class="lois">
+            {lois.slice(8).map((f) => (
+              <li><a href={lienLoi(f)}><span class="t-legende">{f.theme} · {dateLisible(f.date)}</span><span class="c-titre">{espaces(f.titre)}</span></a></li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   )}
 
@@ -294,4 +304,6 @@ const lois = fichesDeLoi();
     .l-etat { grid-area: etat; text-align: right; }
   }
   @media (max-width: 520px) { .themes { grid-template-columns: repeat(2, 1fr); } }
+  .autres-lois summary { min-height: var(--cible); display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid var(--bord); border-radius: var(--pilule); font: 600 15px/1.3 var(--police-texte); }
+  .autres-lois[open] summary { margin-bottom: 10px; }
 </style>

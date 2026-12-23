@@ -1,0 +1,24 @@
+---
+// Une mesure d'une loi (docs/fiches-de-loi.md) : ce qu'elle fait en clair, et les mots exacts du
+// texte à déplier. Une mesure écartée par le Conseil constitutionnel le dit d'abord.
+import { espaces } from '../../lib/fiches.ts';
+
+interface Props { mesure: { titre: string; texte: string; article: string; extrait: string; ecartee?: true } }
+const { mesure: c } = Astro.props;
+---
+<li class="mesure">
+  {c.ecartee && <span class="ecartee">Écarté ensuite par le Conseil constitutionnel</span>}
+  <h3>{espaces(c.titre)}</h3>
+  <p class="t-texte">{espaces(c.texte)}</p>
+  <details><summary>Les mots de la loi</summary><p class="t-legende">{c.article} : «&nbsp;{espaces(c.extrait)}&nbsp;»</p></details>
+</li>
+
+<style>
+  .mesure { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 8px; border-radius: 16px; background: var(--surface); }
+  .mesure p { margin: 0; }
+  h3 { font: 700 17px/1.3 var(--police-texte); }
+  .ecartee { align-self: flex-start; padding: 5px 10px; border: 1px solid var(--encre); border-radius: 999px; color: var(--encre); font: 600 13px/1.2 var(--police-texte); }
+  details { margin-top: auto; }
+  summary { min-height: var(--cible); display: flex; align-items: center; font: 600 14px/1 var(--police-texte); text-decoration: underline; }
+  details p { padding-bottom: 10px; }
+</style>

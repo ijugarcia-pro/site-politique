@@ -7,7 +7,7 @@
 // (#tes-donnees) télécharge tes réponses (un fichier fait dans le navigateur) ou les efface.
 import PageService from '../components/vdef/PageService.astro';
 import Bouton from '../components/vdef/Bouton.astro';
-import { dateLisible, lienVote, lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
+import { dateLisible, lienVote, lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins, votesPoses } from '../lib/donnees.ts';
 import { PALIERS, SEUIL_DOSSIER } from '../lib/paliers.ts';
 import { CANDIDATS_MIN, INTENSITES, MARGE, MARGE_OPPOSE, NIVEAUX, precision, PRESENCE_MIN, VOTES_FIABLES } from '../lib/profil.ts';
 import { bascule } from '../lib/votes.ts';
@@ -17,13 +17,15 @@ const exemple = scrutins().find((v) => v.solennel && !v.motion_censure && v.requ
 const P = exemple.decompte.pour;
 const R = exemple.requis!;
 const pourcent = (x: number) => `${Math.round(100 * x)} %`;
-// Les étapes de la précision : après le quiz, puis après chaque lot (parcours et facultatifs).
+// Les étapes de la précision : après le quiz, après le parcours, puis tous les 20 votes
+// jusqu'à la réserve entière (elle grandit à chaque fiche validée).
 const lots = lotsDeVotes();
 const parLot = lots[0].length;
 const parQuiz = questionsQuiz().length;
 const parcours = lotsDuParcours();
 const facultatifs = lots.length - parcours;
-const etapes = [0, ...lots].map((_, k) => questionsQuiz().length + parLot * k);
+const reserve = votesPoses().length;
+const etapes = [...new Set([parQuiz, VOTES_FIABLES, ...[40, 60, 80, 100].filter((n) => n < reserve - 5), reserve])];
 const niveaux = NIVEAUX.map((t, k) => ({
   libelle: t.libelle, couleur: INTENSITES[k],
   borne: k === 0 ? `moins de ${Math.round(100 * t.jusqua)} %`
@@ -53,7 +55,7 @@ const TEXTES_PALIERS: Record<string, string> = {
     </div>
     <p>Ton jumeau vote comme toi sur ces votes : cela ne veut pas dire que son groupe est le tien, car plusieurs groupes votent souvent pareil.</p>
     <p><strong>Ton opposé</strong> se choisit de la même façon, à l’autre bout : tiré au sort parmi les députés à {Math.round(100 * MARGE_OPPOSE)} points du plus éloigné, dans un autre groupe que ton jumeau si possible. Les <strong>groupes les plus proches</strong> se classent avec la même proximité, sur la position de chaque groupe.</p>
-    <p>Les votes proposés ne sont pas les mêmes pour tout le monde : le quiz en tire {parQuiz} au sort, surtout des votes disputés (au moins 20 % des voix dans le camp perdant), en variant les thèmes. Tes réponses n’influencent jamais ce tirage.</p>
+    <p>Les votes proposés ne sont pas les mêmes pour tout le monde : le quiz en tire {parQuiz} au sort parmi {reserve}, surtout des votes disputés (au moins 20 % des voix dans le camp perdant), avec deux votes au plus sur un même thème. Tes réponses n’influencent jamais ce tirage.</p>
   </section>
 
   <section id="accord">
@@ -76,7 +78,7 @@ const TEXTES_PALIERS: Record<string, string> = {
 
   <section id="precision">
     <h2>La précision</h2>
-    <p>Avec <em>n</em> votes tranchés, la précision vaut <strong>1 − e<sup>−n/20</sup></strong> : elle monte vite au début, puis plus lentement. Ta place est dite fiable à {VOTES_FIABLES} votes, ceux du quiz et des {parcours} lots de {parLot} votes qui le suivent ({pourcent(precision(VOTES_FIABLES))}). {facultatifs > 0 && `Les ${facultatifs} lots facultatifs l’affinent ensuite, jusqu’à ${pourcent(precision(etapes[etapes.length - 1]))} après ${etapes[etapes.length - 1]} votes.`}</p>
+    <p>Avec <em>n</em> votes tranchés, la précision vaut <strong>1 − e<sup>−n/20</sup></strong> : elle monte vite au début, puis plus lentement. Ta place est dite fiable à {VOTES_FIABLES} votes, ceux du quiz et des {parcours} lots de {parLot} votes qui le suivent ({pourcent(precision(VOTES_FIABLES))}). {facultatifs > 0 && `Les lots suivants, facultatifs, l’affinent encore, jusqu’à ${pourcent(precision(reserve))} après ${reserve} votes.`}</p>
     <div class="tableau-defile">
       <table>
         <thead><tr><th scope="col">Votes tranchés</th>{etapes.map((n) => <th scope="col">{n}</th>)}</tr></thead>

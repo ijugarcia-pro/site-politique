@@ -543,7 +543,7 @@
 
 **Décision de Julien.** Pour chaque vote qui parle à une grande partie de la population : une fiche courte sur la page du vote, et une page par loi avec tous les arguments, chacun avec sa citation exacte et le lien vers l'intervention entière. Rédaction par une routine le lundi, validation par Julien dans son Dash. Non validé : absent du site. Des arguments venus d'ailleurs que l'Assemblée (médias, réseaux sociaux) sont possibles, écartés tant que Julien ne les a pas acceptés un par un.
 
-**Règle.** Un argument vient d'une prise de parole au compte rendu et sa citation est vérifiée mot pour mot ; le nom et le groupe viennent des données de l'Assemblée. Quatre positions : pour, contre, « ne va pas assez loin », abstention. Le trajet complet est dans docs/fiches-de-loi.md. La page dit que la fiche a été rédigée avec l'aide d'une intelligence artificielle, puis relue et validée.
+**Règle.** Un argument vient d'une prise de parole au compte rendu et sa citation est vérifiée mot pour mot ; le nom et le groupe viennent des données de l'Assemblée. Quatre positions : pour, contre, « ne va pas assez loin », abstention. Le trajet complet est dans docs/fiches-de-loi.md. La page dit que la fiche a été rédigée par une intelligence artificielle, relue par une autre, puis validée par l'éditeur : rien ne laisse croire à une vérification humaine ligne à ligne.
 
 **Conséquence.** `pipeline/dossiers.py`, `pipeline/fiches.py`, `data/fiches/validees.json`, `.github/workflows/fiches.yml`, page `/lois/<numéro>/`. Source de plus : les comptes rendus de séance (facultative). La séance de la semaine ne montre plus jamais un vote annoncé sous son seul titre officiel tant qu'un vote déjà expliqué peut tenir sa place. Les 37 votes du parcours ne changent pas.
 
@@ -552,3 +552,39 @@
 **Décision (Julien, 11 et 14 déc.)** : tous ses projets sont servis par son serveur, une démo par sous-domaine.
 
 **Conséquence.** Le serveur vient chercher le site construit par `nuit.yml` (artefact `site`) : les données de la nuit et les fiches validées partent seules, un changement de code ou de texte demande l'accord de Julien. Adresse canonique, plan du site, mentions légales et images à partager suivent. vote-assemblee.pages.dev reste publiée en parallèle jusqu'à sa décision ; les réponses d'un visiteur ne passent pas d'une adresse à l'autre (stockage local).
+
+## 2026-12-22 · Des fiches aussi pour les résolutions et certains amendements
+
+**Demande de Julien.** Faire des fiches sur des sujets de société où chacun peut choisir, quitte à s'étonner de voter comme un parti inattendu : la fiche doit l'expliquer. Son exemple : l'eau potable en outre-mer (n° 8609, résolution rejetée par 160 voix contre 156). Et donner une fiche à tous les votes déjà dans le parcours.
+
+**Règle.** Résolutions et amendements s'ajoutent aux lois. Une résolution est présentée comme un avis, qui n'oblige à rien. Un amendement n'est retenu que si tout le monde peut avoir un avis dessus. Le tri automatique ne regarde ni l'auteur ni le camp gagnant.
+
+**Corrigé au passage dans `pipeline/dossiers.py`.** L'archive des débats écrit le nom des sessions de plusieurs façons : 267 séances sur 706 étaient ignorées, donc aucun argument pour 14 des 37 votes du parcours. Un texte rejeté ou une résolution adoptée n'avait pas de contenu. Les débats de la deuxième session extraordinaire de 2025 et de la session de droit de 2024 restent écartés : leur adresse publique n'est pas connue, et une citation sans lien ne se publie pas.
+
+**Le texte peut changer après le vote.** Le Conseil constitutionnel a écarté des mesures entières de lois du parcours (dont l'interdiction des réseaux sociaux avant quinze ans, n° 8431). La page le dit désormais, depuis le dossier de l'Assemblée. Et une fiche validée remplace la formulation de la carte du parcours : plusieurs cartes en ligne étaient incomplètes, une seule validation les corrige partout.
+
+**Panne évitée.** La mise à jour de la nuit lisait `data/fiches/validees.json` comme un fichier de cartes et se serait arrêtée. Corrigé et testé avant la mise en ligne.
+
+## 2026-12-22 · La page d'une loi se lit en trois niveaux
+
+**Décision.** Julien demande de rendre lisible autant d'information. La page montrait tout d'un coup : 1 554 mots visibles en médiane sur téléphone. Elle en montre 764, et le reste se déplie : le contexte, les mots de la loi, les citations exactes, les autres mesures et arguments.
+
+**Règles.** Rien n'est supprimé et chaque source reste à un geste. Le même nombre d'arguments est visible pour chaque camp (`coupe`, `site/src/lib/fiches.ts`). Les groupes sont écrits en toutes lettres. Les mots difficiles présents sur la page sont expliqués en bas (`site/src/lib/mots.ts`) : ces définitions sont fixes, jamais écrites par le rédacteur d'une fiche.
+
+**Validation par confiance.** Julien a validé les 97 premières fiches en bloc (22 et 23 décembre), sans les relire une à une. La page le dit : « Aucune personne ne l'a vérifiée ligne à ligne. »
+
+## 2026-12-22 · Chaque fiche validée devient une question
+
+**Constat.** Chaque visiteur a ses 10 questions, mais tirées dans une réserve de 37 votes : deux visiteurs en ont 3 ou 4 en commun, et la réserve ne grandissait jamais.
+
+**Décision de Julien.** Agrandir la réserve à une centaine de votes, surtout des votes qui divisent ; y faire entrer seule chaque fiche validée ; surveiller qu'aucun groupe politique ne soit favorisé.
+
+**Règle.**
+1. La réserve = quiz + lots + chaque fiche validée (`votesPoses`). Les nouveaux votes se rangent en lots facultatifs, les plus anciens d'abord. Le parcours reste à 25 votes. Qui a déjà commencé garde son ordre.
+2. Au plus deux votes d'un même thème dans le quiz. L'ancienne règle (le thème le moins vu d'abord) reposait deux fois plus souvent les votes des thèmes rares.
+3. Contrôle de nuit : des visiteurs répondent à pile ou face. Si la part des jumeaux d'un groupe s'écarte de plus de 10 points de sa part des sièges, une issue s'ouvre. Ce n'est pas un blocage : un écart vient du choix des votes et de la discipline de chaque groupe, il se corrige en ajoutant des votes, jamais en retouchant le calcul du jumeau.
+4. La troisième étape du contrôle s'arrête à 37 votes : aller au bout d'une réserve qui grandit ferait répondre tous les visiteurs simulés aux mêmes votes.
+
+**Corrigé au passage dans `pipeline/dossiers.py`.** Les amendements au budget n'étaient pas trouvés (l'archive écrit « I-628 », le scrutin « 628 »), et un rappel au règlement coupait la discussion : les arguments d'un seul camp restaient. Trois grandes lois étaient coupées, le débat du jour du vote manquait parfois, et le texte final omettait les articles déjà votés à l'identique (`articles_deja_votes`).
+
+**La question ne souffle pas le résultat.** La question et l'explication courte s'affichent avant la réponse : elles ne disent jamais si le texte a été adopté ou rejeté.

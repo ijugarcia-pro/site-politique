@@ -7,8 +7,9 @@ ici. Une fiche est une donnée venue de l'extérieur du dépôt : chacune est co
 publiée, et ne bloque pas les autres.
 
 Deux natures :
-- « loi » : un vote passé. Sa carte (thème, titre, question, « Concrètement »), ce que le texte
-  change (articles cités mot pour mot), les arguments des députés (citation, auteur, lien) ;
+- « loi » : un vote passé, sur une loi, une résolution ou un amendement (`type_texte`). Sa carte
+  (thème, titre, question, « Concrètement »), ce que le texte change (articles cités mot pour mot),
+  les arguments des députés (citation, auteur, lien) ;
 - « annonce » : un vote à venir de la séance de la semaine : la carte seule.
 
 Usage : python -m pipeline.fiches FICHIER     (contrôle un fichier ; code 1 s'il est illisible)
@@ -27,6 +28,7 @@ from pipeline.vulgarisation import LONGUEURS
 RACINE = Path(__file__).resolve().parent.parent
 VALIDEES = Path("data") / "fiches" / "validees.json"
 FICHIER_PUBLIC = "https://vote.garcia-lab.cloud/donnees/fiches-validees.json"
+TYPES = ("loi", "resolution", "amendement")
 POSITIONS = ("pour", "contre", "insuffisant", "abstention")
 TAILLES = {"titre": LONGUEURS["titre"], "question": LONGUEURS["question"],
            "concretement": LONGUEURS["concretement"], "resume": (200, 900), "suite": (30, 400)}
@@ -65,6 +67,8 @@ def controler(f: object) -> list[str]:
         return erreurs
     if f.get("nature") != "loi":
         return [*erreurs, "nature inconnue"]
+    if f.get("type_texte", "loi") not in TYPES:
+        erreurs.append("type de texte inconnu")
     m = UID.match(str(f.get("cle") or ""))
     if not m or int(m[1]) != f.get("numero"):
         erreurs.append("identifiant et numéro du scrutin ne concordent pas")
@@ -85,6 +89,8 @@ def controler(f: object) -> list[str]:
         return [*erreurs, "mesure ou argument illisible"]
     for i, c in enumerate(cartes, 1):
         erreurs += _textes(c, CARTE, f"mesure {i}, ")
+        if c.get("ecartee") not in (None, True):  # écartée par le Conseil constitutionnel
+            erreurs.append(f"mesure {i}, « ecartee » : vrai ou absent")
     for i, a in enumerate(arguments, 1):
         ou = f"argument {i}, "
         erreurs += _textes(a, ARGUMENT, ou) + _date(a, "date", ou)

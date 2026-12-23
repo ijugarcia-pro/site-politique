@@ -40,7 +40,8 @@ def base(tmp_path):
     con.execute("CREATE TABLE dossier (uid VARCHAR, titre VARCHAR, chemin_an VARCHAR, "
                 "procedure VARCHAR)")
     con.execute("CREATE TABLE etape (dossier_uid VARCHAR, ordre INTEGER, code VARCHAR, "
-                "parent_uid VARCHAR, date DATE, scrutins VARCHAR)")
+                "parent_uid VARCHAR, date DATE, scrutins VARCHAR, conclusion VARCHAR, "
+                "numero VARCHAR, lien VARCHAR)")
     con.execute("""CREATE TABLE vote (scrutin_uid VARCHAR, depute_uid VARCHAR, position VARCHAR,
         groupe_uid VARCHAR, dissident BOOLEAN, position_mise_au_point VARCHAR)""")
     con.execute("CREATE TABLE position_groupe (scrutin_uid VARCHAR, groupe_uid VARCHAR, "
@@ -74,7 +75,7 @@ def base(tmp_path):
                 "'Projet de loi ordinaire'), ('DL2', 'Proposition sans parcours', NULL, NULL)")
     # Parcours de DL1 : première lecture à l'Assemblée (le vote 10), puis au Sénat, puis une
     # étape « Travaux » qui n'est pas une étape du texte.
-    con.executemany("INSERT INTO etape VALUES ('DL1', ?, ?, ?, ?, ?)", [
+    con.executemany("INSERT INTO etape VALUES ('DL1', ?, ?, ?, ?, ?, NULL, NULL, NULL)", [
         (0, "AN1", None, None, None),
         (1, "AN1-DEPOT", "x", "2024-12-01", None),
         (2, "AN1-DEBATS-DEC", "x", "2025-01-15", "VT10"),
@@ -159,6 +160,26 @@ def test_scrutin_siege_par_siege(base, tmp_path):
     assert gauche["position"] == "pour"
 
 
+def test_devenir_du_texte(base):
+    con = duckdb.connect(str(base))
+    con.executemany("INSERT INTO etape VALUES ('DL1', ?, ?, 'x', ?, NULL, ?, ?, ?)", [
+        (8, "CC-CONCLUSION", "2025-03-10", "Non conforme", "911", "http://cc.fr/911DC.htm"),
+        (9, "PROM-PUB", "2025-03-20", None, "2025-12", "http://www.legifrance.gouv.fr/x"),
+    ])
+    d = export_site.devenir(con, "DL1", date(2025, 1, 15))
+    assert d["conseil"] == {"date": "2025-03-10", "conclusion": "Non conforme", "partielle": True,
+                            "reserve": False, "lien": "https://cc.fr/911DC.htm"}
+    assert d["loi"] == {"date": "2025-03-20", "numero": "2025-12",
+                        "lien": "https://www.legifrance.gouv.fr/x"}
+    assert d["relu"] is True  # le Sénat a encore voté le texte le 10 février
+    assert export_site.devenir(con, "DL1", date(2025, 2, 10))["relu"] is False
+    con.execute("DELETE FROM etape WHERE code = 'PROM-PUB'")
+    con.execute("UPDATE etape SET conclusion = 'Conforme avec réserve' WHERE conclusion NOT NULL")
+    d = export_site.devenir(con, "DL1", date(2025, 1, 15))
+    assert (d["loi"], d["conseil"]["partielle"], d["conseil"]["reserve"]) == (None, False, True)
+    con.close()
+
+
 def test_parcours_du_texte(base, tmp_path):
     donnees = export_site.exporter(base, tmp_path / "export", date(2025, 6, 1))
     par_numero = {s["numero"]: s for s in donnees["scrutins"]}
@@ -171,6 +192,7 @@ def test_parcours_du_texte(base, tmp_path):
         {"code": "SN1", "libelle": "Première lecture au Sénat", "debut": "2025-01-20",
          "fin": "2025-02-10", "ce_vote": False},
     ]
+    assert dossier["devenir"] is None  # ni décision du Conseil constitutionnel, ni loi publiée
     # Dossier sans chemin ni étapes : le lien passe par l'identifiant.
     assert par_numero[14]["dossier"]["lien"].endswith("/dossiers/DL2")
     assert par_numero[14]["dossier"]["parcours"] == []

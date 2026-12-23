@@ -9,12 +9,11 @@
 import Base from '../layouts/Base.astro';
 import Bouton from '../components/vdef/Bouton.astro';
 import Trancher from '../components/vdef/Trancher.astro';
-import { lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
+import { lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins, votesPoses } from '../lib/donnees.ts';
 
-const lots = lotsDeVotes();
 const quiz = questionsQuiz();
-const cartes = [...quiz, ...lots.flat()];
-const parLot = lots[0].length;
+const cartes = votesPoses();
+const parLot = lotsDeVotes()[0].length;
 const parcours = lotsDuParcours();
 const horsMatrice = scrutins().filter((s) => s.motion_censure).map((s) => s.uid);
 ---
@@ -59,7 +58,8 @@ const horsMatrice = scrutins().filter((s) => s.motion_censure).map((s) => s.uid)
       rang: (i) => ({ n: i % parLot, total: parLot }),
       libelleSuivant: (i) => (i % parLot + 1 < parLot ? 'Vote suivant' : 'Fin du lot'),
     });
-    const nLots = t.questions.length / parLot;
+    // Un ou deux votes en trop attendent la prochaine fiche validée pour former un lot.
+    const nLots = Math.floor(t.questions.length / parLot);
     let reponse: Reponse | null = null;
 
     const commencer = (k: number) => {

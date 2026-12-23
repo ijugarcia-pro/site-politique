@@ -1,6 +1,6 @@
 ---
 // Le quiz d'entrée (VDEF, lot V5 ; maquettes 02, 02b, 03, 04) : 10 votes tirés au sort pour ce
-// visiteur (lib/tirage.ts) parmi ceux choisis par Julien (data/quiz.json, data/lots.json), tranchés sur la tribune (components/vdef/Trancher.astro), révélés dans la
+// visiteur (lib/tirage.ts) dans la réserve (votesPoses : data/quiz.json, data/lots.json et chaque fiche validée), tranchés sur la tribune (components/vdef/Trancher.astro), révélés dans la
 // salle. À la fin, « Ta place est prête » (palier 1, à 10 votes tranchés) : le personnage marche
 // jusqu'au siège du jumeau, les 3 groupes les plus proches, « Voir depuis ton siège »,
 // « Partager » (les stories, dessinées dans le navigateur) et « 3 votes de plus ». Tout est
@@ -8,11 +8,11 @@
 import Base from '../layouts/Base.astro';
 import Bouton from '../components/vdef/Bouton.astro';
 import Trancher from '../components/vdef/Trancher.astro';
-import { composition, lotsDeVotes, lotsDuParcours, questionsQuiz, scrutins } from '../lib/donnees.ts';
+import { composition, lotsDuParcours, questionsQuiz, scrutins, votesPoses } from '../lib/donnees.ts';
 import { siegeDansFond } from '../salle3d/projection.ts';
 
 const parQuiz = questionsQuiz().length;
-const cartes = [...questionsQuiz(), ...lotsDeVotes().flat()];
+const cartes = votesPoses();
 const donnees = JSON.stringify({
   // Le député de chaque siège de la salle, dans l'ordre de la composition (salle 3D, stories).
   sieges: composition().sieges.map((s) => s.depute ?? null),

@@ -1,7 +1,7 @@
 // Lecture, au build, des JSON produits par le pipeline (export/). Rien n'est inventé ici :
 // si un fichier manque, le build échoue, et rien n'est publié.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import type { ArgumentLoi, PositionArgument } from './fiches.ts';
+import type { ArgumentLoi, Devenir, PositionArgument, TypeTexte } from './fiches.ts';
 import type { Matrice } from './profil.ts';
 import { avancement, type Avancement } from './seances.ts';
 import { resolve } from 'node:path';
@@ -62,6 +62,8 @@ export interface Dossier {
   procedure: string | null;
   lien: string;
   parcours: Etape[];
+  /** Ce que le texte est devenu après le vote (pipeline/export_site.py, `devenir`). */
+  devenir?: Devenir | null;
 }
 
 /** L'entrée d'un vote dans l'index (export/site/scrutins.json). */
@@ -240,7 +242,14 @@ export interface QuestionQuiz {
 /** Les 10 votes du quiz, versionnés dans le dépôt (et non produits par le pipeline). */
 export function questionsQuiz(): QuestionQuiz[] {
   const chemin = resolve(process.cwd(), '..', 'data', 'quiz.json');
-  return JSON.parse(readFileSync(chemin, 'utf-8')) as QuestionQuiz[];
+  return (JSON.parse(readFileSync(chemin, 'utf-8')) as QuestionQuiz[]).map(selonLaFiche);
+}
+
+/** Une fiche validée fait foi pour les mots de la carte (quiz et lots) : une formulation corrigée
+ *  dans le Dash l'est partout. Le thème de la carte reste, il sert au choix des questions. */
+function selonLaFiche<T extends QuestionQuiz>(c: T): T {
+  const f = ficheDuVote(c.uid);
+  return f ? { ...c, question: f.question, concretement: f.concretement, ...('titre' in c ? { titre: f.titre } : {}) } : c;
 }
 
 /** Une carte de vote (pipeline/cartes.py) : thème, titre court, question, « Concrètement ». */
@@ -252,11 +261,35 @@ interface LotDeVotes { lot: number; facultatif?: boolean; cartes: CarteVote[] }
 
 function lireLots(): LotDeVotes[] {
   const chemin = resolve(process.cwd(), '..', 'data', 'lots.json');
-  return JSON.parse(readFileSync(chemin, 'utf-8')) as LotDeVotes[];
+  const lots = (JSON.parse(readFileSync(chemin, 'utf-8')) as LotDeVotes[]).map((l) => ({ ...l, cartes: l.cartes.map(selonLaFiche) }));
+  const taille = lots[0].cartes.length;
+  const nouveaux = votesDesFiches([...questionsQuiz(), ...lots.flatMap((l) => l.cartes)]);
+  for (let k = 0; k + taille <= nouveaux.length; k += taille) {
+    lots.push({ lot: lots.length + 1, facultatif: true, cartes: nouveaux.slice(k, k + taille) });
+  }
+  return lots;
 }
 
-/** Les lots de 3 votes qui suivent le quiz (data/lots.json, choix de Julien), dans l'ordre de
- *  passage : ceux du parcours (t43), puis les lots facultatifs, pour affiner (t47). */
+/** Les votes que les fiches validées ajoutent aux questions (décision du 22 déc. 2026) : valider
+ *  une fiche dans le Dash suffit, sans toucher à data/lots.json. Les plus anciens d'abord. */
+function votesDesFiches(deja: { uid: string }[]): CarteVote[] {
+  const connus = new Set(deja.map((c) => c.uid));
+  return [...fichesDeLoi()].reverse().filter((f) => !connus.has(f.cle)).map((f) =>
+    ({ uid: f.cle, numero: f.numero, theme: f.theme, titre: f.titre, question: f.question, concretement: f.concretement }));
+}
+
+/** Tous les votes qui peuvent être posés : le quiz, les lots, puis chaque vote dont la fiche est
+ *  validée. C'est la réserve du tirage au sort (lib/tirage.ts). Un ou deux votes peuvent attendre
+ *  la fiche suivante pour former un lot ; ils sont déjà dans la réserve du quiz. */
+export function votesPoses(): CarteVote[] {
+  const quiz = questionsQuiz() as CarteVote[];
+  const lots = lireLots().flatMap((l) => l.cartes);
+  return [...quiz, ...lots, ...votesDesFiches([...quiz, ...lots])];
+}
+
+/** Les lots de 3 votes qui suivent le quiz (data/lots.json, choix de Julien, puis les fiches
+ *  validées), dans l'ordre de passage : ceux du parcours (t43), puis les lots facultatifs, pour
+ *  affiner (t47). */
 export const lotsDeVotes = (): CarteVote[][] => lireLots().map((l) => l.cartes);
 
 /** Le nombre de lots du parcours : les premiers de data/lots.json ; les suivants sont
@@ -295,6 +328,7 @@ export const semaine = () =>
 export interface FicheLoi {
   cle: string;
   numero: number;
+  type_texte?: TypeTexte;
   date: string;
   theme: string;
   titre: string;
@@ -305,7 +339,7 @@ export interface FicheLoi {
   version_texte?: string | null;
   texte_url?: string | null;
   dossier_url?: string | null;
-  cartes: { titre: string; texte: string; article: string; extrait: string }[];
+  cartes: { titre: string; texte: string; article: string; extrait: string; ecartee?: true }[];
   arguments: ArgumentLoi[];
   groupes_sans_argument?: string[];
   hors_assemblee?: { position: PositionArgument; resume: string; citation: string; auteur: string;

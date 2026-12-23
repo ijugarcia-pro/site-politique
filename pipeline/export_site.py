@@ -184,6 +184,35 @@ def parcours(con: duckdb.DuckDBPyConnection, dossier: str, uid: str,
     return sortie
 
 
+def devenir(con: duckdb.DuckDBPyConnection, dossier: str, jour: date) -> dict | None:
+    """Ce que le texte est devenu après le vote : la décision du Conseil constitutionnel et la loi
+    publiée, d'après le dossier officiel. None tant qu'il n'y a ni l'une ni l'autre.
+
+    `partielle` : le Conseil a écarté tout ou partie du texte (l'Assemblée écrit « Non conforme »
+    même quand le reste de la loi est promulgué). `relu` : l'Assemblée ou le Sénat ont encore voté
+    le texte après ce vote, hors commission mixte paritaire ; la loi peut donc être différente.
+    """
+    actes = con.execute("""
+        SELECT code, date, conclusion, numero, lien FROM etape
+        WHERE dossier_uid = ? AND date >= ? AND (code IN ('CC-CONCLUSION', 'PROM-PUB')
+              OR (code LIKE '%-DEBATS-DEC' AND date > ?)) ORDER BY ordre""",
+                        [dossier, jour, jour]).fetchall()
+    par_code = {a[0]: a for a in actes}
+    conseil, loi = par_code.get("CC-CONCLUSION"), par_code.get("PROM-PUB")
+    if not conseil and not loi:
+        return None
+    https = lambda u: u.replace("http://", "https://", 1) if u else None  # noqa: E731
+    return {
+        "conseil": {"date": conseil[1].isoformat(), "conclusion": conseil[2],
+                    "partielle": (conseil[2] or "").lower().startswith(("non", "partiel")),
+                    "reserve": "réserve" in (conseil[2] or "").lower(),
+                    "lien": https(conseil[4])} if conseil else None,
+        "loi": {"date": loi[1].isoformat(), "numero": loi[3],
+                "lien": https(loi[4])} if loi else None,
+        "relu": any(c.endswith("-DEBATS-DEC") and not c.startswith("CMP") for c in par_code),
+    }
+
+
 def scrutin(con: duckdb.DuckDBPyConnection, uid: str, rangs: dict[str, int]) -> dict:
     """Un scrutin : décompte, position de chaque groupe, vote de chaque siège, et son texte."""
     (numero, jour, titre, sort, type_vote, categorie, solennel, censure, requis, inverser,
@@ -228,6 +257,7 @@ def scrutin(con: duckdb.DuckDBPyConnection, uid: str, rangs: dict[str, int]) -> 
             "uid": dossier_uid, "titre": titre_dossier, "procedure": procedure,
             "lien": LIEN_DOSSIER.format(chemin=chemin or dossier_uid),
             "parcours": parcours(con, dossier_uid, uid, jour),
+            "devenir": devenir(con, dossier_uid, jour),
         }
     return {
         "uid": uid, "numero": numero, "date": jour.isoformat(), "titre": titre, "sort": sort,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
-import { accorder, dansMonOrdre, DISPUTES_QUIZ, estDispute, graine, tirerOrdre, type CarteATirer } from './tirage.ts';
+import { accorder, dansMonOrdre, DISPUTES_QUIZ, estDispute, graine, PAR_THEME, tirerOrdre, type CarteATirer } from './tirage.ts';
 
 const lire = (nom: string) => JSON.parse(readFileSync(new URL(`../../../data/${nom}`, import.meta.url), 'utf-8'));
 const cles = new Map<string, string>();
@@ -32,7 +32,7 @@ test('le tirage : tous les votes une fois, un quiz disputé et varié', () => {
     const quiz = ordre.slice(0, 10).map((u) => parUid.get(u)!);
     assert.ok(quiz.filter(estDispute).length >= DISPUTES_QUIZ);
     const themes = quiz.map((c) => c.theme);
-    assert.ok(themes.every((t) => themes.filter((x) => x === t).length <= 2), themes.join(', '));
+    assert.ok(themes.every((t) => themes.filter((x) => x === t).length <= PAR_THEME), themes.join(', '));
   }
 });
 

@@ -36,6 +36,10 @@ export const estDispute = ({ decompte: { pour, contre } }: Pick<CarteATirer, 'de
 /** Le nombre de votes disputés visé dans le quiz ; les autres places sont ouvertes à tous. */
 export const DISPUTES_QUIZ = 7;
 
+/** Au plus deux votes d'un même thème dans le quiz. Chercher à chaque fois le thème le moins vu
+ *  reposait deux fois plus souvent les votes des thèmes rares (mesuré le 22 déc. 2026). */
+export const PAR_THEME = 2;
+
 const melanger = <T>(liste: T[], alea: () => number): T[] => {
   const t = [...liste];
   for (let i = t.length - 1; i > 0; i -= 1) {
@@ -45,8 +49,8 @@ const melanger = <T>(liste: T[], alea: () => number): T[] => {
   return t;
 };
 
-/** L'ordre des votes d'un visiteur : un quiz au hasard, d'abord des votes disputés, en variant les
- *  thèmes autant que possible, puis tout le reste au hasard. */
+/** L'ordre des votes d'un visiteur : un quiz au hasard, d'abord des votes disputés, au plus deux
+ *  par thème, puis tout le reste au hasard. */
 export function tirerOrdre(cartes: CarteATirer[], quiz: number, alea: () => number = Math.random): string[] {
   const reste = melanger(cartes, alea);
   const choisis: CarteATirer[] = [];
@@ -55,8 +59,7 @@ export function tirerOrdre(cartes: CarteATirer[], quiz: number, alea: () => numb
     const disputes = choisis.filter(estDispute).length < DISPUTES_QUIZ ? reste.filter(estDispute) : [];
     const vivier = disputes.length ? disputes : reste;
     const vus = (c: CarteATirer) => parTheme.get(c.theme) ?? 0;
-    const moins = Math.min(...vivier.map(vus));
-    const c = vivier.find((x) => vus(x) === moins)!;
+    const c = vivier.find((x) => vus(x) < PAR_THEME) ?? vivier[0];
     choisis.push(c);
     parTheme.set(c.theme, vus(c) + 1);
     reste.splice(reste.indexOf(c), 1);

@@ -19,7 +19,7 @@ import Pastille from '../../components/vdef/Pastille.astro';
 import Argument from '../../components/vdef/Argument.astro';
 import { cartesParVote, dateLisible, ficheDuVote, LIBELLES, lienVote, majuscule, scrutin, scrutins,
   type Position } from '../../lib/donnees.ts';
-import { espaces, extraits, lienLoi } from '../../lib/fiches.ts';
+import { espaces, extraits, lienLoi, presentation, suites } from '../../lib/fiches.ts';
 import { slugTheme, THEMES } from '../../lib/themes.ts';
 import { avecSonGroupe, bascule, ligneGroupe, marge, nature, phraseGroupes, positionGroupe,
   verdict } from '../../lib/votes.ts';
@@ -133,7 +133,8 @@ const description = censure
     )}
     {fiche && (
       <div class="bloc">
-        <h2 class="t-section">Ce que ça change</h2>
+        <h2 class="t-section">{presentation(fiche.type_texte, adopte).change}</h2>
+        {presentation(fiche.type_texte, adopte).precision && <p class="t-legende">{presentation(fiche.type_texte, adopte).precision}</p>}
         <ul class="mesures">
           {fiche.cartes.slice(0, 3).map((c) => <li><strong>{espaces(c.titre)}</strong><span class="t-texte">{espaces(c.texte)}</span></li>)}
         </ul>
@@ -181,6 +182,7 @@ const description = censure
             </li>
           ))}
         </ol>
+        {suites(s.dossier.devenir, dateLisible).map((x) => <p class="t-texte">{espaces(x.texte)}{x.lien && <> <a class="source-suite" href={x.lien} rel="noopener">{x.source}</a></>}</p>)}
       </div>
     )}
     <Bouton href="#fouiller" variante="contour">Fouiller : texte officiel et décompte</Bouton>
@@ -414,6 +416,7 @@ const description = censure
   .sigle { font: 600 14px/1.3 var(--police-texte); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .barre-groupe { display: flex; gap: 2px; height: 8px; border-radius: var(--pilule); overflow: hidden; background: var(--surface); }
   .barre-groupe .point { width: auto; height: auto; border-radius: 0; }
+  .source-suite { color: var(--encre); }
   .etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
   .etapes li { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; background: var(--surface); }
   .etapes li.ce { background: var(--encre); color: var(--feuille); }

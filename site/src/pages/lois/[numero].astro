@@ -1,17 +1,20 @@
 ---
-// La page d'une loi (docs/fiches-de-loi.md) : tout ce qu'il y a à savoir sur le texte, sans
-// prendre parti. Dans l'ordre : l'introduction, ce que la loi change (avec l'article et ses mots),
-// tous les arguments des députés rangés par position (citation exacte, auteur, lien vers
-// l'intervention entière), ceux d'ailleurs, puis les sources et la façon dont la fiche est faite.
+// La page d'une loi, d'une résolution ou d'un amendement (docs/fiches-de-loi.md) : tout ce qu'il y a à savoir sur le texte, sans
+// prendre parti. Trois niveaux de lecture : ce que fait le texte et le résultat du vote ; ses
+// mesures et les raisons des députés, en une phrase chacune, au même nombre pour chaque camp ;
+// puis, à déplier, le contexte, les mots de la loi, les citations exactes et le reste.
 // Une page par fiche validée par Julien : sans fiche, pas de page.
 import Base from '../../layouts/Base.astro';
 import Argument from '../../components/vdef/Argument.astro';
+import BarreVote from '../../components/vdef/BarreVote.astro';
+import Mesure from '../../components/vdef/Mesure.astro';
 import Bouton from '../../components/vdef/Bouton.astro';
 import Pastille from '../../components/vdef/Pastille.astro';
 import { dateLisible, fichesDeLoi, scrutin } from '../../lib/donnees.ts';
-import { espaces, lienLoi, parPosition, position } from '../../lib/fiches.ts';
+import { coupe, espaces, lienLoi, parPosition, position, presentation, suites } from '../../lib/fiches.ts';
+import { motsDe } from '../../lib/mots.ts';
 import { slugTheme } from '../../lib/themes.ts';
-import { verdict } from '../../lib/votes.ts';
+import { adopte, marge, positionGroupe, verdict } from '../../lib/votes.ts';
 
 export function getStaticPaths() {
   const liste = fichesDeLoi();
@@ -22,9 +25,18 @@ export function getStaticPaths() {
 const { fiche: f, plusRecente, plusAncienne } = Astro.props;
 const s = scrutin(f.cle);
 const d = s.decompte;
+const mots = presentation(f.type_texte, adopte(s));
 const camps = parPosition(f.arguments);
+const mesures = coupe(f.cartes);
+// Les groupes par leur nom entier : leurs sigles ne disent rien à qui ne suit pas la politique.
+const quiVote = (['pour', 'contre', 'abstention'] as const).map((p) => ({ p, noms: s.groupes
+  .filter((g) => !g.non_inscrits && g.decompte && positionGroupe(g.decompte) === p)
+  .sort((a, b) => b.membres - a.membres).map((g) => g.libelle) })).filter((x) => x.noms.length);
 const ailleurs = f.hors_assemblee ?? [];
+const suite = suites(s.dossier?.devenir, dateLisible);
 const muets = f.groupes_sans_argument ?? [];
+const lexique = motsDe([mots.precision, f.concretement, f.resume, f.suite, ...suite.map((x) => x.texte),
+  ...f.cartes.flatMap((c) => [c.titre, c.texte]), ...f.arguments.map((a) => a.resume)]);
 const SIGNALER = 'https://github.com/ijugarcia-pro/site-politique/issues';
 ---
 <Base titre={f.titre} description={f.concretement} gabarit="lecture" vue="tribune" bas="galerie">
@@ -38,33 +50,62 @@ const SIGNALER = 'https://github.com/ijugarcia-pro/site-politique/issues';
       <Pastille>{dateLisible(f.date)}</Pastille>
     </div>
     <h1 class="t-ecran">{espaces(f.titre)}</h1>
-    <p class="t-texte intro">{espaces(f.resume)}</p>
-    <p class="t-interface">{verdict(s)} par {d.pour} voix pour et {d.contre} contre{d.abstention ? `, ${d.abstention} abstention${d.abstention > 1 ? 's' : ''}` : ''}.</p>
-    <Bouton href={`/votes/${f.numero}/`}>Voir qui a voté quoi, et donner ta réponse</Bouton>
+    <p class="t-phrase bref">{espaces(f.concretement)}</p>
+    {mots.precision && <p class="t-legende intro">{mots.precision}</p>}
+    <details class="pli">
+      <summary>Le contexte en détail</summary>
+      <p class="t-texte intro">{espaces(f.resume)}</p>
+    </details>
   </header>
 
-  <section class="bloc" aria-labelledby="titre-change">
-    <h2 id="titre-change" class="t-section">Ce que la loi change</h2>
-    <ul class="mesures">
-      {f.cartes.map((c) => (
-        <li>
-          <h3>{espaces(c.titre)}</h3>
-          <p class="t-texte">{espaces(c.texte)}</p>
-          <p class="t-legende">{c.article} : «&nbsp;{espaces(c.extrait)}&nbsp;»</p>
-        </li>
+  <section class="bloc" aria-labelledby="titre-resultat">
+    <h2 id="titre-resultat" class="t-section">{verdict(s)}{marge(s) && <span class="t-interface marge">{marge(s)}</span>}</h2>
+    <BarreVote pour={d.pour} contre={d.contre} abstention={d.abstention} absents={d.absent} hauteur={14} pastilles />
+    <dl class="groupes">
+      {quiVote.map((x) => (
+        <div><dt><span class={`point ${x.p}`} aria-hidden="true"></span>{{ pour: 'Surtout pour', contre: 'Surtout contre', abstention: 'Surtout abstention' }[x.p]}</dt><dd class="t-texte">{x.noms.join(' · ')}</dd></div>
       ))}
-    </ul>
-    {f.suite && <p class="t-texte intro"><strong>Et maintenant&nbsp;?</strong> {espaces(f.suite)}</p>}
+    </dl>
+    {(f.suite || suite.length > 0) && (
+      <div class="devenir">
+        <h3>Et depuis&nbsp;?</h3>
+        {suite.map((x) => <p class="t-texte intro">{espaces(x.texte)}{x.lien && <> <a href={x.lien} rel="noopener">{x.source}</a></>}</p>)}
+        {f.suite && (suite.length > 0
+          ? <details class="pli"><summary>Ce que ça change concrètement</summary><p class="t-texte intro">{espaces(f.suite)}</p></details>
+          : <p class="t-texte intro">{espaces(f.suite)}</p>)}
+      </div>
+    )}
+    <Bouton href={`/votes/${f.numero}/`}>Donner ta réponse et voir qui a voté quoi</Bouton>
+  </section>
+
+  <section class="bloc" aria-labelledby="titre-change">
+    <h2 id="titre-change" class="t-section">{mots.change}</h2>
+    <ul class="mesures">{mesures.vus.map((c) => <Mesure mesure={c} />)}</ul>
+    {mesures.reste.length > 0 && (
+      <details class="plus">
+        <summary>Voir les {mesures.reste.length} autres mesures</summary>
+        <ul class="mesures">{mesures.reste.map((c) => <Mesure mesure={c} />)}</ul>
+      </details>
+    )}
   </section>
 
   <section class="bloc" aria-labelledby="titre-arguments">
-    <h2 id="titre-arguments" class="t-section">Ce qu’en disent les députés</h2>
-    {camps.map((p) => (
-      <div class="camp">
-        <h3 class="camp-titre"><span class={`point ${p.point}`} aria-hidden="true"></span>{p.titre} · {p.arguments.length}</h3>
-        <div class="arguments">{p.arguments.map((a) => <Argument argument={a} deplie sansPosition />)}</div>
-      </div>
-    ))}
+    <div><h2 id="titre-arguments" class="t-section">Pourquoi ils ont voté ainsi</h2><p class="t-legende">Les raisons données par les députés, groupe par groupe. Le site les rapporte sans prendre parti.</p></div>
+    {camps.map((p) => {
+      const c = coupe(p.arguments);
+      return (
+        <div class="camp">
+          <h3 class="camp-titre"><span class={`point ${p.point}`} aria-hidden="true"></span>{p.titre}</h3>
+          <div class="arguments">{c.vus.map((a) => <Argument argument={a} sansPosition />)}</div>
+          {c.reste.length > 0 && (
+            <details class="plus">
+              <summary>Voir les {c.reste.length} autres arguments</summary>
+              <div class="arguments">{c.reste.map((a) => <Argument argument={a} sansPosition />)}</div>
+            </details>
+          )}
+        </div>
+      );
+    })}
     {muets.length > 0 && <p class="t-legende">Sans argument sur le fond dans ce débat : {muets.join(', ')}.</p>}
   </section>
 
@@ -84,17 +125,24 @@ const SIGNALER = 'https://github.com/ijugarcia-pro/site-politique/issues';
     </section>
   )}
 
+  {lexique.length > 0 && (
+    <section class="bloc" aria-labelledby="titre-mots">
+      <h2 id="titre-mots" class="t-section">Les mots à connaître</h2>
+      <dl class="lexique">{lexique.map((m) => <div><dt>{m.mot}</dt><dd class="t-texte">{espaces(m.sens)}</dd></div>)}</dl>
+    </section>
+  )}
+
   <section class="bloc" aria-labelledby="titre-sources">
     <h2 id="titre-sources" class="t-section">D’où viennent ces informations</h2>
     <p class="t-texte intro">
-      {f.texte_url && <><a href={f.texte_url}>Le texte{f.version_texte === 'commission' ? ' (version de la commission, avant les derniers amendements)' : ''}</a> · </>}
+      {f.texte_url && <><a href={f.texte_url}>Le texte{f.version_texte === 'commission' ? ' (version de la commission, avant les derniers amendements)' : f.version_texte === 'amendement' ? ' de l’amendement' : ''}</a> · </>}
       {f.dossier_url && <><a href={f.dossier_url}>Le dossier de l’Assemblée</a> · </>}
       <a href={s.lien}>Le scrutin n° {f.numero}</a>
     </p>
-    <p class="t-legende intro">Fiche rédigée avec l’aide d’une intelligence artificielle à partir du texte et des débats, puis relue et validée par l’éditeur du site le {dateLisible(f.validee_le)}. Les citations sont exactes ; « […] » marque une coupure. Une erreur&nbsp;? <a href={SIGNALER}>Signale-la</a>.</p>
+    <p class="t-legende intro">Fiche rédigée par une intelligence artificielle à partir du texte et des débats, relue par une autre, puis publiée par l’éditeur du site le {dateLisible(f.validee_le)}. Aucune personne ne l’a vérifiée ligne à ligne. Chaque citation est comparée mot pour mot au compte rendu ; « […] » marque une coupure. Une erreur&nbsp;? <a href={SIGNALER}>Signale-la</a>.</p>
   </section>
 
-  <nav class="voisins" aria-label="Autres lois">
+  <nav class="voisins" aria-label="Autres votes expliqués">
     {plusRecente && <a href={lienLoi(plusRecente)}>‹ {espaces(plusRecente.titre)}</a>}
     {plusAncienne && <a class="suivante" href={lienLoi(plusAncienne)}>{espaces(plusAncienne.titre)} ›</a>}
   </nav>
@@ -107,11 +155,24 @@ const SIGNALER = 'https://github.com/ijugarcia-pro/site-politique/issues';
   h1 { max-width: 900px; overflow-wrap: anywhere; }
   .intro { max-width: 760px; margin: 0; }
   .bloc { display: flex; flex-direction: column; gap: 16px; }
-  .bloc a { color: var(--encre); }
-  .mesures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .mesures li { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: var(--surface); }
-  .mesures p { margin: 0; }
+  .bloc a:not(.bouton) { color: var(--encre); }
+  .bloc > :global(.bouton) { align-self: flex-start; }
+  .mesures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   h3 { font: 700 17px/1.3 var(--police-texte); }
+  .bref { max-width: 820px; margin: 0; font: 500 22px/1.45 var(--police-texte); }
+  .marge { margin-left: 12px; }
+  .pli summary, .plus summary { min-height: var(--cible); display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1.3 var(--police-texte); color: var(--encre); }
+  .pli summary::after, .plus summary::after { content: '+'; font-size: 18px; line-height: 1; }
+  .pli[open] summary::after, .plus[open] > summary::after { content: '–'; }
+  .plus > summary { padding: 0 18px; border: 1px solid var(--bord); border-radius: var(--pilule); }
+  .plus[open] > summary { margin-bottom: 10px; }
+  .groupes { margin: 0; display: flex; flex-direction: column; gap: 12px; max-width: 820px; }
+  .groupes dt { display: flex; align-items: center; gap: 8px; font: 700 15px/1.3 var(--police-texte); }
+  .groupes dd { margin: 4px 0 0; }
+  .lexique { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .lexique dt { font: 700 16px/1.3 var(--police-texte); }
+  .lexique dd { margin: 4px 0 0; }
+  .devenir { display: flex; flex-direction: column; gap: 8px; }
   .camp { display: flex; flex-direction: column; gap: 10px; }
   .camp-titre { display: flex; align-items: center; gap: 10px; }
   .arguments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -123,5 +184,6 @@ const SIGNALER = 'https://github.com/ijugarcia-pro/site-politique/issues';
   .voisins { display: flex; justify-content: space-between; gap: 20px; padding-top: 12px; border-top: 1px solid var(--filet); }
   .voisins a { color: var(--encre); font: 600 15px/1.3 var(--police-texte); min-height: var(--cible); display: inline-flex; align-items: center; }
   .suivante { margin-left: auto; text-align: right; }
-  @media (max-width: 900px) { .mesures, .arguments { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .bref { font-size: 18px; } }
+  @media (max-width: 900px) { .mesures, .arguments, .lexique { grid-template-columns: 1fr; } }
 </style>

@@ -35,6 +35,15 @@
   "taille": 1682216,
   "url": "https://static.data.gouv.fr/resources/circonscriptions-legislatives-table-de-correspondance-des-communes-et-des-cantons-pour-les-elections-legislatives-de-2012-et-sa-mise-a-jour-pour-les-elections-legislatives-2017/20170411-141128/Table_de_correspondance_circo_legislatives2017-1.xlsx"
  },
+ "comptes_rendus": {
+  "derniere_modification": "Wed, 23 Dec 2026 03:05:39 GMT",
+  "echecs_consecutifs": 0,
+  "fichier": "syseron.xml.zip",
+  "recupere_le": "2026-12-23T15:07:29+00:00",
+  "sha256": "f244eb882c124d33d011eb72574b8a4c39467d4f194a0d71d53837bad8c5fda8",
+  "taille": 66054260,
+  "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/syceronbrut/syseron.xml.zip"
+ },
  "contours_circonscriptions": {
   "derniere_modification": "Mon, 19 Oct 2026 22:44:03 GMT",
   "echecs_consecutifs": 0,

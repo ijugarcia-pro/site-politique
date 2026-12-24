@@ -1,6 +1,6 @@
 # Délai de publication des scrutins
 
-Généré le 2026-12-23T23:17:17+00:00 par `uv run python -m scripts.mesurer_delai_publication`. Données : `data/mesures/delai_publication/`.
+Généré le 2026-12-24T03:30:02+00:00 par `uv run python -m scripts.mesurer_delai_publication`. Données : `data/mesures/delai_publication/`.
 
 ## Méthode
 
@@ -12,9 +12,9 @@ Généré le 2026-12-23T23:17:17+00:00 par `uv run python -m scripts.mesurer_del
 ## Suivi
 
 - Début du suivi : 2026-10-07T11:31:14+00:00. La référence, c'est-à-dire l'archive du 2026-10-07T10:26:12+00:00, contenait les scrutins 1 à 8560. Ils ne sont pas mesurés.
-- Versions observées après la référence : 212
+- Versions observées après la référence : 213
 - Écart entre deux versions : min 6,0 h · médiane 6,0 h · 90 % ≤ 12,0 h · max 42,0 h
-- Heure (UTC) des versions : 04 h : 16 · 05 h : 38 · 10 h : 13 · 11 h : 33 · 16 h : 17 · 17 h : 41 · 22 h : 16 · 23 h : 38
+- Heure (UTC) des versions : 04 h : 16 · 05 h : 38 · 10 h : 13 · 11 h : 33 · 16 h : 17 · 17 h : 41 · 22 h : 16 · 23 h : 39
 
 ## Délais
 
@@ -249,3 +249,4 @@ Généré le 2026-12-23T23:17:17+00:00 par `uv run python -m scripts.mesurer_del
 | 2026-12-23T05:26:54+00:00 | 2026-12-23T10:30:10+00:00 | 10506 | 10506 | 0 |
 | 2026-12-23T11:26:17+00:00 | 2026-12-23T17:59:16+00:00 | 10506 | 10506 | 0 |
 | 2026-12-23T17:26:28+00:00 | 2026-12-23T23:17:17+00:00 | 10506 | 10506 | 0 |
+| 2026-12-23T23:26:12+00:00 | 2026-12-24T03:30:02+00:00 | 10506 | 10506 | 0 |

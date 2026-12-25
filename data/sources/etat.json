@@ -36,12 +36,11 @@
   "url": "https://static.data.gouv.fr/resources/circonscriptions-legislatives-table-de-correspondance-des-communes-et-des-cantons-pour-les-elections-legislatives-de-2012-et-sa-mise-a-jour-pour-les-elections-legislatives-2017/20170411-141128/Table_de_correspondance_circo_legislatives2017-1.xlsx"
  },
  "comptes_rendus": {
-  "dernier_echec": "2026-12-25T14:15:35+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 63369954)",
-  "derniere_modification": "Thu, 24 Dec 2026 03:05:36 GMT",
-  "echecs_consecutifs": 1,
+  "derniere_modification": "Fri, 25 Dec 2026 03:05:37 GMT",
+  "echecs_consecutifs": 0,
   "fichier": "syseron.xml.zip",
-  "recupere_le": "2026-12-24T13:48:25+00:00",
-  "sha256": "97e8364cc33974bf1b6bb45228556c94b34883b184b1eed56bf7cfae46c21b22",
+  "recupere_le": "2026-12-25T14:41:12+00:00",
+  "sha256": "2e67b8f9eb4fd08bd7c96b39b6f6159a54776ed4f51f2b7c41b2fc742c54c674",
   "taille": 66054254,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/syceronbrut/syseron.xml.zip"
  },
@@ -82,9 +81,9 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
-  "dernier_echec": "2026-12-25T14:01:21+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 19988929)",
+  "dernier_echec": "2026-12-25T14:40:47+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 16392102)",
   "derniere_modification": "Thu, 24 Dec 2026 11:26:57 GMT",
-  "echecs_consecutifs": 1,
+  "echecs_consecutifs": 2,
   "fichier": "Scrutins.json.zip",
   "recupere_le": "2026-12-24T14:26:30+00:00",
   "sha256": "b378091e488362b726425e6c9443ab47056c7707d4e38222439d2a41be04120f",

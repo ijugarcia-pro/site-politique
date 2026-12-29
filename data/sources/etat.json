@@ -81,12 +81,11 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
-  "dernier_echec": "2026-12-29T15:00:30+00:00 · RemoteProtocolError: peer closed connection without sending complete message body (received 0 bytes, expected 12181313)",
-  "derniere_modification": "Mon, 28 Dec 2026 11:25:59 GMT",
-  "echecs_consecutifs": 2,
+  "derniere_modification": "Tue, 29 Dec 2026 11:26:00 GMT",
+  "echecs_consecutifs": 0,
   "fichier": "Scrutins.json.zip",
-  "recupere_le": "2026-12-28T16:29:07+00:00",
-  "sha256": "c0f90b041579843d09d04ba13f36d0b80d2ae7ecb1462fd5926b5e68230b4f29",
+  "recupere_le": "2026-12-29T15:28:55+00:00",
+  "sha256": "f0bea5ba3536e504626916370c5369bac6ee2d8dd1eb4fe40affbbbbc6780593",
   "taille": 32366141,
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/scrutins/Scrutins.json.zip"
  }

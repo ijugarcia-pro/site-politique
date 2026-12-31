@@ -81,8 +81,9 @@
   "url": "https://data.assemblee-nationale.fr/static/openData/repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip"
  },
  "scrutins": {
+  "dernier_echec": "2026-12-31T16:36:47+00:00 · HTTPStatusError: Server error '503 Backend fetch failed' for url 'https://data.assemblee-nationale.fr/static/openData/repository/17/loi/scrutins/Scrutins.json.zip?t=82526f5ea9494909ac0e020c9abe2774'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
   "derniere_modification": "Mon, 21 Jun 2021 04:06:45 GMT",
-  "echecs_consecutifs": 0,
+  "echecs_consecutifs": 1,
   "fichier": "Scrutins.json.zip",
   "recupere_le": "2026-12-30T14:13:10+00:00",
   "sha256": "244336e1b27235bdb8c761d483453886dad7f6e424484facff681eff94acfd30",

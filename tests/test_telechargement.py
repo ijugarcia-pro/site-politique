@@ -1,4 +1,6 @@
 import hashlib
+import io
+import zipfile
 
 import httpx
 import pytest
@@ -6,8 +8,16 @@ import pytest
 from pipeline import telechargement
 
 URL = "https://an.test/Scrutins.json.zip"
-V1 = bytes(range(256)) * 4
-V2 = V1[::-1]
+def archive(contenu: bytes) -> bytes:
+    """Une vraie archive zip, identique d'un appel à l'autre (date fixe)."""
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w") as z:
+        z.writestr(zipfile.ZipInfo("donnees.json"), contenu)
+    return tampon.getvalue()
+
+
+V1 = archive(bytes(range(256)) * 4)
+V2 = archive(bytes(range(256))[::-1] * 4)
 
 
 class Coupure(httpx.SyncByteStream):
@@ -165,3 +175,24 @@ def test_requete_reessaie_apres_une_erreur_du_serveur():
     pauses = []
     assert telechargement.requete(client, "HEAD", URL, pauses.append).status_code == 200
     assert pauses == [15, 30]
+
+
+MAINTENANCE = b"<!DOCTYPE html><title>Site en cours de maintenance</title>"
+
+
+def test_page_de_maintenance_refusee_et_ancienne_version_gardee(tmp_path):
+    serveur = Serveur()
+    serveur.origine[0] = MAINTENANCE  # code 200, comme le 30 déc. 2026
+    (tmp_path / "archive.zip").write_bytes(V1)
+    with pytest.raises(telechargement.ArchiveIllisible, match="pas une archive"):
+        telecharger(serveur, tmp_path)
+    assert (tmp_path / "archive.zip").read_bytes() == V1
+    assert not (tmp_path / "archive.zip.part").exists()
+
+
+def test_fichier_qui_n_est_pas_une_archive_non_verifie(tmp_path):
+    serveur = Serveur()
+    serveur.origine[0] = b"code;commune"
+    client = httpx.Client(transport=httpx.MockTransport(serveur))
+    telechargement.telecharger(client, URL, tmp_path / "codes.csv", lambda s: None)
+    assert (tmp_path / "codes.csv").read_bytes() == b"code;commune"

@@ -7,12 +7,16 @@ la copie gardée 4 h par son cache passe. Pour chaque archive, on essaie donc :
    le HEAD sans cache (mêmes ETag et date de modification) ;
 2. sinon le serveur d'origine, en reprenant après chaque coupure là où elle s'est produite
    (Range + If-Range), tant que le fichier grossit.
+
+Un fichier .zip ou .xlsx qui n'est pas une archive lisible est un échec : le 30 déc. 2026, une page
+de maintenance servie avec le code 200 a remplacé les sources.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -26,6 +30,16 @@ BLOC = 1 << 20
 # Sans compression : les positions de Range comptent alors les octets écrits sur le disque.
 IDENTITE = {"Accept-Encoding": "identity"}
 PLAGE = re.compile(r"bytes (\d+)-\d+/(\d+)")
+ARCHIVES = (".zip", ".xlsx")  # des fichiers zip : le contenu reçu peut être vérifié
+
+
+class ArchiveIllisible(httpx.HTTPError):
+    """Le serveur a répondu, mais pas avec l'archive attendue."""
+
+
+def lisible(chemin: Path, nom: str) -> bool:
+    """Faux si `nom` désigne une archive et que `chemin` n'en est pas une."""
+    return not nom.endswith(ARCHIVES) or zipfile.is_zipfile(chemin)
 
 
 def requete(client: httpx.Client, methode: str, url: str,
@@ -133,6 +147,8 @@ def telecharger(client: httpx.Client, url: str, cible: Path, pause: Callable[[fl
             entetes = annonce
         else:
             entetes = depuis_l_origine(client, url, partiel, pause)
+        if not lisible(partiel, cible.name):
+            raise ArchiveIllisible(f"pas une archive ({taille(partiel)} octets reçus) : {url}")
         empreinte = hashlib.sha256()
         with partiel.open("rb") as fichier:
             while bloc := fichier.read(BLOC):

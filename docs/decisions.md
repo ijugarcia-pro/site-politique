@@ -588,3 +588,7 @@
 **Corrigé au passage dans `pipeline/dossiers.py`.** Les amendements au budget n'étaient pas trouvés (l'archive écrit « I-628 », le scrutin « 628 »), et un rappel au règlement coupait la discussion : les arguments d'un seul camp restaient. Trois grandes lois étaient coupées, le débat du jour du vote manquait parfois, et le texte final omettait les articles déjà votés à l'identique (`articles_deja_votes`).
 
 **La question ne souffle pas le résultat.** La question et l'explication courte s'affichent avant la réponse : elles ne disent jamais si le texte a été adopté ou rejeté.
+
+## 2027-01-02 · Un fichier qui n'est pas une archive est un échec
+
+Le 30 décembre 2026, le portail open data de l'Assemblée (en maintenance) a répondu à chaque source par une page HTML avec le code 200. L'ingestion l'a enregistrée comme nouvelle version, puis la normalisation a planté ; les passages suivants, « sans changement », se terminaient en vert sans rien construire. Désormais un `.zip` ou un `.xlsx` illisible est un échec de téléchargement (`pipeline/telechargement.py`) : la version précédente et son état sont gardés, le passage s'arrête à l'ingestion, et la copie abîmée déjà en cache est retéléchargée.

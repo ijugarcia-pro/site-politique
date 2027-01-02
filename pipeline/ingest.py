@@ -35,7 +35,7 @@ from pathlib import Path
 import httpx
 
 from pipeline.sources import SOURCES, nom_fichier
-from pipeline.telechargement import requete, telecharger
+from pipeline.telechargement import lisible, requete, telecharger
 
 RACINE = Path(__file__).resolve().parent.parent
 RAW = RACINE / "data" / "raw"
@@ -63,7 +63,8 @@ def recuperer(client: httpx.Client, source: dict, raw: Path, connu: dict | None,
     modification = tete.headers.get("last-modified")
     if (connu and chemin.exists() and modification
             and modification == connu.get("derniere_modification")
-            and chemin.stat().st_size == connu.get("taille")):
+            and chemin.stat().st_size == connu.get("taille")
+            and lisible(chemin, chemin.name)):
         return Bilan(source["id"], "inchangée", source["requise"]), connu
 
     empreinte, modification_get = telecharger(client, source["url"], chemin, pause,

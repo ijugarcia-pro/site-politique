@@ -1,4 +1,6 @@
+import io
 import json
+import zipfile
 
 import httpx
 
@@ -12,13 +14,21 @@ SOURCES = [
 ]
 
 
+def archive(contenu: bytes) -> bytes:
+    """Une vraie archive zip, identique d'un appel à l'autre (date fixe)."""
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w") as z:
+        z.writestr(zipfile.ZipInfo("donnees.json"), contenu)
+    return tampon.getvalue()
+
+
 class Serveur:
     """Faux serveur : un contenu et une date de modification par fichier ; pannes à la demande."""
 
     def __init__(self):
         self.fichiers = {
-            "/Scrutins.json.zip": [b"scrutins v1", "Wed, 07 Oct 2026 04:26:32 GMT"],
-            "/Amendements.json.zip": [b"amendements v1", "Wed, 07 Oct 2026 06:24:54 GMT"],
+            "/Scrutins.json.zip": [archive(b"scrutins v1"), "Wed, 07 Oct 2026 04:26:32 GMT"],
+            "/Amendements.json.zip": [archive(b"amendements v1"), "Wed, 07 Oct 2026 06:24:54 GMT"],
         }
         self.en_panne: set[str] = set()
         self.requetes: list[httpx.Request] = []
@@ -48,7 +58,7 @@ def test_premiere_passe_telecharge_tout_et_note_les_empreintes(tmp_path):
     serveur = Serveur()
     bilans, etat = passe(serveur, tmp_path)
     assert {b.statut for b in bilans.values()} == {"nouvelle version"}
-    assert (tmp_path / "raw" / "Scrutins.json.zip").read_bytes() == b"scrutins v1"
+    assert (tmp_path / "raw" / "Scrutins.json.zip").read_bytes() == archive(b"scrutins v1")
     assert len(etat["scrutins"]["sha256"]) == 64
     assert etat["scrutins"]["derniere_modification"] == "Wed, 07 Oct 2026 04:26:32 GMT"
     # La date est lue sans cache ; la copie en cache n'est prise que si c'est cette version.
@@ -82,7 +92,8 @@ def test_archive_regeneree_a_l_identique_n_est_pas_un_changement(tmp_path):
 def test_nouvelle_version_detectee_et_listee_pour_l_archive(tmp_path):
     serveur = Serveur()
     passe(serveur, tmp_path)
-    serveur.fichiers["/Scrutins.json.zip"] = [b"scrutins v2", "Thu, 08 Oct 2026 04:30:00 GMT"]
+    serveur.fichiers["/Scrutins.json.zip"] = [archive(b"scrutins v2"),
+                                              "Thu, 08 Oct 2026 04:30:00 GMT"]
     bilans, _ = passe(serveur, tmp_path)
     assert bilans["scrutins"].statut == "nouvelle version"
     assert bilans["amendements"].statut == "inchangée"
@@ -104,13 +115,14 @@ def test_fichier_local_absent_retelecharge_sans_changement(tmp_path):
 def test_echec_de_telechargement_garde_la_version_precedente(tmp_path):
     serveur = Serveur()
     _, avant = passe(serveur, tmp_path)
-    serveur.fichiers["/Scrutins.json.zip"] = [b"scrutins v2", "Thu, 08 Oct 2026 04:30:00 GMT"]
+    serveur.fichiers["/Scrutins.json.zip"] = [archive(b"scrutins v2"),
+                                              "Thu, 08 Oct 2026 04:30:00 GMT"]
     serveur.en_panne.add("/Scrutins.json.zip")
     pauses = []
     bilans, etat = passe(serveur, tmp_path, pauses)
     assert bilans["scrutins"].statut == "échec"
     assert len(pauses) == telechargement.TENTATIVES - 1  # nouvelles tentatives, avec attente
-    assert (tmp_path / "raw" / "Scrutins.json.zip").read_bytes() == b"scrutins v1"
+    assert (tmp_path / "raw" / "Scrutins.json.zip").read_bytes() == archive(b"scrutins v1")
     assert not (tmp_path / "raw" / "Scrutins.json.zip.part").exists()
     assert etat["scrutins"]["sha256"] == avant["scrutins"]["sha256"]
     assert etat["scrutins"]["echecs_consecutifs"] == 1
@@ -153,3 +165,36 @@ def test_main_echoue_seulement_si_une_source_requise_manque(tmp_path, monkeypatc
     serveur.en_panne.add("/Scrutins.json.zip")  # requise
     serveur.fichiers["/Scrutins.json.zip"][1] = "Thu, 08 Oct 2026 04:30:00 GMT"
     assert ingest.main() == 1
+
+
+MAINTENANCE = b"<!DOCTYPE html><title>Site en cours de maintenance</title>"
+
+
+def test_page_de_maintenance_n_est_pas_une_nouvelle_version(tmp_path):
+    serveur = Serveur()
+    _, avant = passe(serveur, tmp_path)
+    serveur.fichiers["/Scrutins.json.zip"] = [MAINTENANCE, "Mon, 21 Jun 2021 04:06:45 GMT"]
+    bilans, etat = passe(serveur, tmp_path)
+    assert bilans["scrutins"].statut == "échec"
+    assert etat["scrutins"]["sha256"] == avant["scrutins"]["sha256"]
+    assert (tmp_path / "raw" / "Scrutins.json.zip").read_bytes() == archive(b"scrutins v1")
+
+
+def test_page_de_maintenance_deja_gardee_retelechargee(tmp_path):
+    # Ce que le runner a en cache depuis le 30 déc. 2026 : la page, notée comme une version.
+    serveur = Serveur()
+    passe(serveur, tmp_path)
+    date = "Mon, 21 Jun 2021 04:06:45 GMT"
+    serveur.fichiers["/Scrutins.json.zip"] = [MAINTENANCE, date]
+    (tmp_path / "raw" / "Scrutins.json.zip").write_bytes(MAINTENANCE)
+    etat = json.loads((tmp_path / "etat.json").read_text(encoding="utf-8"))
+    etat["scrutins"] |= {"taille": len(MAINTENANCE), "derniere_modification": date}
+    (tmp_path / "etat.json").write_text(json.dumps(etat), encoding="utf-8")
+    bilans, _ = passe(serveur, tmp_path)
+    assert bilans["scrutins"].statut == "échec"
+    # Le portail revient : tout repart sans intervention.
+    serveur.fichiers["/Scrutins.json.zip"] = [archive(b"scrutins v2"),
+                                              "Tue, 05 Jan 2027 04:30:00 GMT"]
+    bilans, etat = passe(serveur, tmp_path)
+    assert bilans["scrutins"].statut == "nouvelle version"
+    assert etat["scrutins"]["echecs_consecutifs"] == 0
